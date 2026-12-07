@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import { YEARS_OF_EXPERIENCE } from "@/lib/career";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -23,8 +24,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.aprilio.dev"),
   title: "Rangga Aprilio Utama | Fullstack Developer Portfolio",
-  description:
-    "Experienced Fullstack Developer with 6 years of expertise in web development, UI/UX design, and modern technologies like React, Vue, Node.js, TypeScript, and Golang.",
+  description: `Experienced Fullstack Developer with ${YEARS_OF_EXPERIENCE} years of expertise in web development, UI/UX design, and modern technologies like React, Vue, Node.js, TypeScript, and Golang.`,
   keywords: [
     "Fullstack Developer",
     "Web Development",
@@ -43,15 +43,13 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://www.aprilio.dev",
     title: "Rangga Aprilio Utama | Fullstack Developer Portfolio",
-    description:
-      "Experienced Fullstack Developer with 6 years of expertise in web development, UI/UX design, and modern technologies.",
+    description: `Experienced Fullstack Developer with ${YEARS_OF_EXPERIENCE} years of expertise in web development, UI/UX design, and modern technologies.`,
     siteName: "Rangga Aprilio Utama Portfolio",
   },
   twitter: {
     card: "summary_large_image",
     title: "Rangga Aprilio Utama | Fullstack Developer",
-    description:
-      "Experienced Fullstack Developer with 6 years of expertise in web development.",
+    description: `Experienced Fullstack Developer with ${YEARS_OF_EXPERIENCE} years of expertise in web development.`,
     creator: "@ranggaAprilio",
   },
   verification: {

@@ -24,6 +24,12 @@ export const WAYPOINTS: readonly Waypoint[] = [
     ship: [3.4, -1.6, -6],
   },
   {
+    section: "mission",
+    camera: [0, 0.2, -6],
+    target: [-5, 1, -18],
+    ship: [4.6, -2.4, -8],
+  },
+  {
     section: "about",
     camera: [0, 0.5, -18],
     target: [3, -0.5, -32],

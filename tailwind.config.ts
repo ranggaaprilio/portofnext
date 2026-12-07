@@ -59,6 +59,7 @@ const config = {
           DEFAULT: "hsl(var(--brand))",
           foreground: "hsl(var(--brand-foreground))",
         },
+        signal: "hsl(var(--signal))",
       },
       fontFamily: {
         sans: ["var(--font-inter)"],

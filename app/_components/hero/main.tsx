@@ -1,14 +1,77 @@
 "use client";
 
-import { WARP_MS, startWarp } from "@/app/_components/three/warp";
 import MagneticButton from "@/app/_components/ui/magnetic-button";
+import { useWarpNavigate } from "@/hooks/use-warp-navigate";
+import { YEARS_OF_EXPERIENCE } from "@/lib/career";
 import { expoOut } from "@/lib/motion";
-import { type Variants, motion, useScroll, useTransform } from "framer-motion";
+import {
+  type Variants,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import type { MouseEvent } from "react";
+import { useEffect, useState } from "react";
 
 const NAME = "Rangga Aprilio Utama";
+
+const DECODE_GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&/<>";
+/** Each character settles this much later than the one before it. */
+const DECODE_STEP_MS = 45;
+/** How long the first character scrambles before it settles. */
+const DECODE_LEAD_MS = 450;
+const DECODE_TICK_MS = 50;
+
+/**
+ * Scrambles `text` and settles it left to right. Server render and the first
+ * client render return the real string, so the markup (and SEO) never sees
+ * the noise; reduced-motion visitors never see it either.
+ */
+function useDecodedText(text: string): string {
+  const reduceMotion = useReducedMotion();
+  const [display, setDisplay] = useState(text);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      setDisplay(text);
+      return;
+    }
+    const startedAt = performance.now();
+    const tick = () => {
+      const elapsed = performance.now() - startedAt;
+      let settled = true;
+      const next = Array.from(text, (char, index) => {
+        if (char === " " || elapsed >= DECODE_LEAD_MS + index * DECODE_STEP_MS)
+          return char;
+        settled = false;
+        return DECODE_GLYPHS[Math.floor(Math.random() * DECODE_GLYPHS.length)];
+      }).join("");
+      setDisplay(next);
+      if (settled) window.clearInterval(id);
+    };
+    const id = window.setInterval(tick, DECODE_TICK_MS);
+    tick();
+    return () => window.clearInterval(id);
+  }, [text, reduceMotion]);
+
+  return display;
+}
+
+/** ⌘ on Apple keyboards, Ctrl elsewhere. Defaults to ⌘ until mounted. */
+function useShortcutLabel(): string {
+  const [label, setLabel] = useState("⌘K");
+  useEffect(() => {
+    if (!/Mac|iPhone|iPad/.test(navigator.userAgent)) setLabel("Ctrl K");
+  }, []);
+  return label;
+}
+
+const TELEMETRY = [
+  { label: "Uptime", value: `${YEARS_OF_EXPERIENCE} yrs` },
+  { label: "Core", value: "TS · Go" },
+  { label: "Flagship", value: "Sirius AI" },
+];
 
 const nameContainerVariants: Variants = {
   hidden: {},
@@ -39,26 +102,11 @@ const staggerVariants: Variants = {
   visible: { transition: { staggerChildren: 0.08, delayChildren: 0.5 } },
 };
 
-const Hero = () => {
-  const router = useRouter();
+const Hero = ({ onOpenCommand }: { onOpenCommand: () => void }) => {
   const { scrollY } = useScroll();
-
-  // Plain clicks play the hyperspace jump first; modified clicks (new tab etc.)
-  // and pages without the 3D scene keep normal link behaviour.
-  const handleWarpClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return;
-    }
-    if (!startWarp()) return;
-    event.preventDefault();
-    window.setTimeout(() => router.push("/projects"), WARP_MS);
-  };
+  const { handleWarpClick } = useWarpNavigate();
+  const decodedName = useDecodedText(NAME);
+  const shortcutLabel = useShortcutLabel();
   const cueOpacity = useTransform(scrollY, [0, 120], [1, 0]);
 
   return (
@@ -83,7 +131,7 @@ const Hero = () => {
           </span>
         </motion.div>
 
-        {/* Name — staggered char reveal with rotateX */}
+        {/* Name — staggered char reveal with rotateX, decoded from noise */}
         <motion.h1
           variants={nameContainerVariants}
           initial="hidden"
@@ -91,24 +139,30 @@ const Hero = () => {
           aria-label={NAME}
           className="font-display font-bold tracking-[-0.04em] text-[clamp(2.75rem,8vw,6.5rem)] leading-[1.05]"
         >
-          {NAME.split(" ").map((word) => (
-            <span
-              key={word}
-              aria-hidden="true"
-              className="inline-block whitespace-nowrap [&:not(:last-child)]:mr-[0.25em]"
-            >
-              {word.split("").map((char, charIndex) => (
-                <motion.span
-                  // biome-ignore lint/suspicious/noArrayIndexKey: name is static, order never changes
-                  key={`${word}-${charIndex}`}
-                  variants={charVariants}
-                  className="inline-block origin-bottom"
-                >
-                  {char}
-                </motion.span>
-              ))}
-            </span>
-          ))}
+          {NAME.split(" ").map((word, wordIndex, words) => {
+            // Where this word starts in NAME, to read its decoded characters.
+            const start = words
+              .slice(0, wordIndex)
+              .reduce((length, previous) => length + previous.length + 1, 0);
+            return (
+              <span
+                key={word}
+                aria-hidden="true"
+                className="inline-block whitespace-nowrap [&:not(:last-child)]:mr-[0.25em]"
+              >
+                {word.split("").map((char, charIndex) => (
+                  <motion.span
+                    // biome-ignore lint/suspicious/noArrayIndexKey: name is static, order never changes
+                    key={`${word}-${charIndex}`}
+                    variants={charVariants}
+                    className="inline-block origin-bottom"
+                  >
+                    {decodedName[start + charIndex] ?? char}
+                  </motion.span>
+                ))}
+              </span>
+            );
+          })}
         </motion.h1>
 
         <motion.div
@@ -131,9 +185,23 @@ const Hero = () => {
             variants={revealVariants}
             className="max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg"
           >
-            I build reliable web systems end to end — 6 years of experience
-            across React, Vue, Node.js, TypeScript, and Golang.
+            I build reliable web systems end to end — {YEARS_OF_EXPERIENCE}{" "}
+            years of experience across React, Vue, Node.js, TypeScript, and
+            Golang.
           </motion.p>
+
+          {/* HUD telemetry */}
+          <motion.dl
+            variants={revealVariants}
+            className="hud-frame grid grid-cols-3 gap-6 rounded-lg border border-border px-5 py-3 font-mono text-xs uppercase tracking-[0.2em]"
+          >
+            {TELEMETRY.map(({ label, value }) => (
+              <div key={label} className="flex flex-col gap-1">
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="text-signal">{value}</dd>
+              </div>
+            ))}
+          </motion.dl>
 
           {/* CTAs — magnetic */}
           <motion.div
@@ -158,6 +226,29 @@ const Hero = () => {
               </Link>
             </MagneticButton>
           </motion.div>
+
+          {/* ARA prompt — opens the command bar */}
+          <motion.button
+            type="button"
+            variants={revealVariants}
+            onClick={onOpenCommand}
+            aria-haspopup="dialog"
+            className="hud-frame flex w-full max-w-md items-center gap-3 rounded-lg border border-border bg-card/60 px-4 py-3 text-left font-mono text-sm text-muted-foreground backdrop-blur-sm transition-colors hover:border-signal/40 hover:text-foreground"
+          >
+            <span aria-hidden="true" className="text-signal">
+              &gt;
+            </span>
+            <span className="flex-1">
+              Ask ARA, the onboard assistant
+              <span
+                aria-hidden="true"
+                className="ml-1 inline-block h-4 w-2 translate-y-0.5 animate-pulse bg-signal"
+              />
+            </span>
+            <kbd className="hidden rounded border border-border px-1.5 py-0.5 text-xs sm:inline">
+              {shortcutLabel}
+            </kbd>
+          </motion.button>
         </motion.div>
       </div>
 
@@ -167,12 +258,12 @@ const Hero = () => {
         className="absolute bottom-8 left-1/2 -translate-x-1/2"
       >
         <motion.a
-          href="#about"
+          href="#mission"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.4, duration: 0.6, ease: expoOut }}
           className="flex flex-col items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
-          aria-label="Scroll to about section"
+          aria-label="Scroll to flagship mission section"
         >
           <span className="font-mono text-xs uppercase tracking-[0.3em]">
             scroll

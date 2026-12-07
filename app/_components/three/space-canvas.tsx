@@ -8,6 +8,7 @@ import Bloom from "./bloom";
 import CameraRig, { type Flight } from "./camera-rig";
 import HeroShip from "./hero-ship";
 import { LANDING_MODELS } from "./landing-models";
+import NeuralLinks from "./neural-links";
 import { RockCluster, SpaceProp } from "./space-prop";
 import Starfield from "./starfield";
 import { setWarpReady } from "./warp";
@@ -123,6 +124,7 @@ const SpaceCanvas = () => {
       {!lowPower && <Bloom />}
       <CameraRig mouse={mouse} flight={flight} squeeze={squeeze} />
       <Starfield density={lowPower ? 0.5 : 1} />
+      {!lowPower && <NeuralLinks mouse={mouse} />}
       <WarpLines />
       <Suspense fallback={null}>
         <HeroShip mouse={mouse} flight={flight} />

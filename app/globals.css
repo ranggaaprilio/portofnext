@@ -25,6 +25,8 @@
     --accent-foreground: 0 0% 98%;
     --brand: 253 55% 57%;
     --brand-foreground: 0 0% 98%;
+    /* Reserved for AI / data surfaces: ARA, HUD readouts, neural links. */
+    --signal: 190 90% 60%;
     --destructive: 0 62% 50%;
     --destructive-foreground: 0 0% 98%;
     --border: 0 0% 14%;
@@ -40,5 +42,33 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@layer components {
+  /* HUD corner brackets (top-left, bottom-right) in the signal hue. */
+  .hud-frame {
+    position: relative;
+  }
+  .hud-frame::before,
+  .hud-frame::after {
+    content: "";
+    position: absolute;
+    width: 0.75rem;
+    height: 0.75rem;
+    pointer-events: none;
+    border-color: hsl(var(--signal) / 0.6);
+  }
+  .hud-frame::before {
+    top: -1px;
+    left: -1px;
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+  .hud-frame::after {
+    right: -1px;
+    bottom: -1px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
   }
 }
