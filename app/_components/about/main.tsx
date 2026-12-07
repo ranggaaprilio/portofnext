@@ -4,6 +4,7 @@ import MagneticButton from "@/app/_components/ui/magnetic-button";
 import SectionHeading from "@/app/_components/ui/section-heading";
 import TiltCard from "@/app/_components/ui/tilt-card";
 import { Badge } from "@/components/ui/badge";
+import { YEARS_OF_EXPERIENCE } from "@/lib/career";
 import { type Variants, motion, useScroll, useTransform } from "framer-motion";
 import Image from "next/image";
 import { useRef } from "react";
@@ -32,9 +33,8 @@ const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Rangga Aprilio Utama",
-  jobTitle: "Fullstack Web Developer",
-  description:
-    "Experienced Fullstack Web Developer with 4 years of expertise in web development",
+  jobTitle: "Fullstack Developer",
+  description: `Experienced Fullstack Developer with ${YEARS_OF_EXPERIENCE} years of expertise in web development`,
   image: "https://www.aprilio.dev/assets/aboutMe.png",
   url: "https://www.aprilio.dev",
   sameAs: [
@@ -51,7 +51,7 @@ const personJsonLd = {
     },
     {
       "@type": "CollegeOrUniversity",
-      name: "Universitas Bina Sarana Infromatika",
+      name: "Universitas Bina Sarana Informatika",
       sameAs: "https://www.bsi.ac.id",
     },
   ],
@@ -62,14 +62,14 @@ const education = [
     logo: "/assets/unmLogo.png",
     logoAlt: "Universitas Nusa Mandiri logo",
     name: "Universitas Nusa Mandiri",
-    program: "S1 - Program Studi Sistem infromasi",
+    program: "S1 - Program Studi Sistem Informasi",
     gpa: "3.95 / 4.00",
   },
   {
     logo: "/assets/bsiLogo.png",
-    logoAlt: "Universitas Bina Sarana Infromatika logo",
-    name: "Universitas Bina Sarana Infromatika",
-    program: "D3 - Program Studi Sistem infromasi",
+    logoAlt: "Universitas Bina Sarana Informatika logo",
+    name: "Universitas Bina Sarana Informatika",
+    program: "D3 - Program Studi Sistem Informasi",
     gpa: "3.91 / 4.00",
   },
 ];
@@ -167,7 +167,7 @@ const AboutMe = () => {
         whileInView="visible"
         viewport={{ once: true, margin: "-80px" }}
       >
-        <SectionHeading eyebrow="01 — About" title="About Me" />
+        <SectionHeading eyebrow="01 — Pilot Dossier" title="About Me" />
 
         <div className="mt-12 grid grid-cols-1 gap-12 md:grid-cols-2">
           {/* Bio + education */}
@@ -177,17 +177,17 @@ const AboutMe = () => {
               className="text-base md:text-lg leading-relaxed text-muted-foreground"
               itemProp="description"
             >
-              I am an experienced Fullstack Web Developer with 6 years of
-              expertise in all stages of advanced web development. I possess a
-              deep knowledge of user interface design, testing, and debugging
-              processes. I bring forth a strong background in the design,
-              installation, testing, and maintenance of web systems. My skill
-              set is diverse and promising, including proficiency in HTML, CSS,
-              JavaScript, PHP, Microsoft SQL Server, and MySQL. In addition, I
-              have mastered modern technologies such as React, Vue, Node.js,
-              TypeScript, Golang, Oracle, and Elasticsearch. I am capable of
-              effectively self-managing during independent projects and thrive
-              in collaborative team environments
+              I am an experienced Fullstack Web Developer with{" "}
+              {YEARS_OF_EXPERIENCE} years of expertise in all stages of advanced
+              web development. I possess a deep knowledge of user interface
+              design, testing, and debugging processes. I bring forth a strong
+              background in the design, installation, testing, and maintenance
+              of web systems. My skill set is diverse and promising, including
+              proficiency in HTML, CSS, JavaScript, PHP, Microsoft SQL Server,
+              and MySQL. In addition, I have mastered modern technologies such
+              as React, Vue, Node.js, TypeScript, Golang, Oracle, and
+              Elasticsearch. I am capable of effectively self-managing during
+              independent projects and thrive in collaborative team environments
             </motion.p>
 
             <motion.section
@@ -239,7 +239,7 @@ const AboutMe = () => {
           >
             <motion.div
               style={{ y: portraitParallaxY }}
-              className="rounded-2xl border border-border bg-card p-2"
+              className="hud-frame rounded-2xl border border-border bg-card p-2"
             >
               <motion.div
                 animate={{ y: [0, -6, 0] }}
@@ -292,49 +292,55 @@ const AboutMe = () => {
         whileInView="visible"
         viewport={{ once: true, margin: "-80px" }}
       >
-        <SectionHeading eyebrow="02 — Experience" title="Work Experience" />
+        <SectionHeading eyebrow="02 — Flight Log" title="Work Experience" />
 
-        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
+        <ol className="relative mt-12 space-y-6 border-l border-border pl-8">
           {experience.map((job) => (
-            <TiltCard
-              key={job.name}
-              variants={revealVariants}
-              className="rounded-xl border border-border bg-card p-6 transition-colors hover:border-brand/40"
-            >
-              <div className="flex">
-                <Image
-                  src={job.logo}
-                  width={80}
-                  height={80}
-                  alt={job.logoAlt}
-                  itemProp="logo"
-                  className={job.logoClassName}
-                />
-                <div className="flex flex-col items-start justify-center gap-2 pl-4">
-                  <h3 className="text-md font-bold" itemProp="name">
-                    <a
-                      href={job.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="transition-colors hover:text-brand"
+            <li key={job.name} className="relative">
+              {/* Log marker on the timeline rail */}
+              <span
+                aria-hidden="true"
+                className="absolute -left-[2.3rem] top-7 h-2.5 w-2.5 rounded-full bg-signal"
+              />
+              <p className="mb-2 font-mono text-xs uppercase tracking-[0.3em] text-signal">
+                [{job.period}]
+              </p>
+              <TiltCard
+                variants={revealVariants}
+                className="rounded-xl border border-border bg-card p-6 transition-colors hover:border-brand/40"
+              >
+                <div className="flex">
+                  <Image
+                    src={job.logo}
+                    width={80}
+                    height={80}
+                    alt={job.logoAlt}
+                    itemProp="logo"
+                    className={job.logoClassName}
+                  />
+                  <div className="flex flex-col items-start justify-center gap-2 pl-4">
+                    <h3 className="text-md font-bold" itemProp="name">
+                      <a
+                        href={job.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="transition-colors hover:text-brand"
+                      >
+                        {job.name}
+                      </a>
+                    </h3>
+                    <p
+                      className="text-sm text-muted-foreground"
+                      itemProp="jobTitle"
                     >
-                      {job.name}
-                    </a>
-                  </h3>
-                  <p
-                    className="text-sm text-muted-foreground"
-                    itemProp="jobTitle"
-                  >
-                    {job.role}
-                  </p>
-                  <span className="text-xs text-muted-foreground">
-                    {job.period}
-                  </span>
+                      {job.role}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </TiltCard>
+              </TiltCard>
+            </li>
           ))}
-        </div>
+        </ol>
       </motion.section>
 
       {/* Skills */}
@@ -347,7 +353,10 @@ const AboutMe = () => {
         whileInView="visible"
         viewport={{ once: true, margin: "-80px" }}
       >
-        <SectionHeading eyebrow="03 — Skills" title="Skills and Abilities" />
+        <SectionHeading
+          eyebrow="03 — Star System"
+          title="Skills and Abilities"
+        />
         <div className="mt-12">
           <Skills />
         </div>
