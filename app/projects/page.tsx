@@ -4,7 +4,7 @@ import Projects from "@/app/_components/projects/main";
 import type { Metadata } from "next";
 
 const description =
-  "An explorable arcade world of the things Rangga Aprilio Utama has built — every project is also listed as plain text below the game.";
+  "Web platforms and agentic AI systems built by Rangga Aprilio Utama. Explore them as a neon city by drone, or read the plain list below the game.";
 
 export const metadata: Metadata = {
   title: "Projects | Rangga Aprilio Utama",

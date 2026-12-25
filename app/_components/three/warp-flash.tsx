@@ -17,7 +17,7 @@ const WarpFlash = () => {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[100] bg-[radial-gradient(circle_at_center,#ede9fe_0%,#a78bfa_18%,#0a0a0a_70%)] transition-opacity ease-in"
+      className="pointer-events-none fixed inset-0 z-[100] bg-[radial-gradient(circle_at_center,hsl(var(--foreground))_0%,hsl(var(--signal))_18%,hsl(var(--background))_70%)] transition-opacity ease-in"
       style={{
         opacity: active ? 1 : 0,
         transitionDuration: `${FLASH_MS}ms`,

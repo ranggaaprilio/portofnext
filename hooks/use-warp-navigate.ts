@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { type MouseEvent, useCallback } from "react";
 
 /**
- * Hyperspace jump to another route: plays the warp on the landing canvas, then
+ * High-speed jump to another route: plays the warp on the landing canvas, then
  * navigates once it ends. Without a canvas (no WebGL, already warping) it just
  * navigates, so callers never have to handle the fallback themselves.
  */

@@ -1,0 +1,24 @@
+# Flagship set piece: Sirius as a contained AI core. Centred on the origin.
+# Eight agents ride two counter-turning rings around the core.
+# Node and material names are read by app/_components/three/landing-models.ts.
+
+def dark(m) = m | mat("DarkMetal", color=(0.16,0.18,0.26), metallic=0.7, roughness=0.4)
+def panel(m) = m | mat("Panel", color=(0.3,0.33,0.45), metallic=0.5, roughness=0.5)
+def cyan(m) = m | mat("CyanGlow", color=(0.02,0.1,0.12), emissive=(0.0,0.9,1.0))
+def pink(m) = m | mat("AgentGlow", color=(0.12,0.01,0.06), emissive=(1.0,0.12,0.6))
+
+Core = icosphere(0.78,1) | flat() | mat("CoreGlow", color=(0.12,0.1,0.0), emissive=(1.0,0.86,0.04)) | pivot("center")
+_strut = box(0.07,0.07,2.5) | move(1.2,0,0)
+Cage = dark(_strut | radial(6,axis=z)) | pivot("center")
+CageRings = panel(torus(1.2,0.07,segs=36,rings=6,at=[(0,0,1.25),(0,0,-1.25)]))
+
+# Rings are flat here; landing-models.ts tilts and spins them
+RingA = cyan(torus(2.1,0.04,segs=64,rings=6)) | pivot("origin")
+AgentsA = pink(box(0.34,0.34,0.34,at=[(2.1,0,0),(-2.1,0,0),(0,2.1,0),(0,-2.1,0)])) | pivot("origin")
+RingB = cyan(torus(2.75,0.035,segs=72,rings=6)) | pivot("origin")
+AgentsB = pink(box(0.3,0.3,0.3,at=[(1.945,1.945,0),(-1.945,1.945,0),(1.945,-1.945,0),(-1.945,-1.945,0)])) | pivot("origin")
+
+# Containment caps
+CapTop = dark(cyl(1.35,0.4,6,at=(0,0,1.6)) | bevel(sharp,0.06))
+CapBottom = dark(cyl(1.35,0.4,6,at=(0,0,-1.6)) | bevel(sharp,0.06))
+Cables = panel(cyl(0.07,9,8,at=[(0.5,0,6.2),(-0.5,0.3,6.2),(0,-0.5,6.2)]))

@@ -4,27 +4,27 @@ import type { NormalizedMouse } from "@/hooks/use-mouse-position";
 import { useFrame } from "@react-three/fiber";
 import { type RefObject, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { SIGNAL } from "./palette";
 
-/** Nodes scattered in front of the hero pose. */
+/** Nodes scattered in front of the Skills pose, where they read as a dependency graph. */
 const NODE_COUNT = 80;
 const SPREAD: Record<"x" | "y", number> = { x: 9, y: 5 };
-const DEPTH: [number, number] = [-10, -1];
+const DEPTH: [number, number] = [-86, -77];
 /** Two nodes closer than this (world units) are allowed to link. */
 const LINK_DISTANCE = 3.2;
 /** Nodes light up within this distance of the pointer, in aspect-corrected NDC. */
 const CURSOR_RADIUS = 0.35;
 /** Resting brightness of an unlit node. */
 const NODE_IDLE = 0.15;
-/** Matches --signal in globals.css. */
-const SIGNAL = new THREE.Color("hsl(190, 90%, 60%)");
-/** Camera z at which the layer is fully hidden / fully shown: hero pose only. */
-const FADE_Z: [number, number] = [0, 6];
+const NODE_COLOR = new THREE.Color(SIGNAL);
+/** Camera z at which the layer is fully hidden / fully shown: Skills pose only. */
+const FADE_Z: [number, number] = [-58, -66];
 
 const randomIn = (min: number, max: number) =>
   min + Math.random() * (max - min);
 
 /**
- * The hero's neural-net constellation: a sparse field of signal-coloured
+ * The Skills section's network: a sparse field of signal-coloured
  * nodes that link up into a network around the pointer. Pairs are fixed at
  * mount, so each frame only weighs nodes and rewrites one line buffer.
  */
@@ -124,9 +124,9 @@ const NeuralLinks = ({ mouse }: { mouse: RefObject<NormalizedMouse> }) => {
       const brightness = (NODE_IDLE + (1 - NODE_IDLE) * weights[i]) * fade;
       pointColors.setXYZ(
         i,
-        SIGNAL.r * brightness,
-        SIGNAL.g * brightness,
-        SIGNAL.b * brightness,
+        NODE_COLOR.r * brightness,
+        NODE_COLOR.g * brightness,
+        NODE_COLOR.b * brightness,
       );
     }
     pointColors.needsUpdate = true;
@@ -146,9 +146,9 @@ const NeuralLinks = ({ mouse }: { mouse: RefObject<NormalizedMouse> }) => {
         linePositions.setXYZ(vertex, node.x, node.y, node.z);
         lineColors.setXYZ(
           vertex,
-          SIGNAL.r * strength,
-          SIGNAL.g * strength,
-          SIGNAL.b * strength,
+          NODE_COLOR.r * strength,
+          NODE_COLOR.g * strength,
+          NODE_COLOR.b * strength,
         );
         vertex++;
       }

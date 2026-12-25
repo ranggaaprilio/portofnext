@@ -7,8 +7,8 @@ import * as THREE from "three";
 import { warpProgress } from "./warp";
 import { ARRIVE_VIEWPORT_RATIO, WAYPOINTS } from "./waypoints";
 
-/** Written by the camera rig every frame, read by the ship. */
-export type Flight = { ship: THREE.Vector3 };
+/** Written by the camera rig every frame, read by the drone. */
+export type Flight = { drone: THREE.Vector3 };
 
 const FOLLOW_RATE = 4; // per second
 const MOUSE_LOOK = 0.8;
@@ -17,10 +17,10 @@ const MOUSE_SHIFT = 0.3;
 const WARP_DISTANCE = 90;
 const WARP_FOV = 45;
 const BASE_FOV = 60;
-/** Added at full squeeze, so a phone in portrait still sees the planets beside the text. */
+/** Added at full squeeze, so a phone in portrait still sees the street beside the text. */
 const PORTRAIT_EXTRA_FOV = 25;
-const SHIP_PORTRAIT_DEPTH = 1.2;
-const SHIP_PORTRAIT_DROP = 2.4;
+const DRONE_PORTRAIT_DEPTH = 1.2;
+const DRONE_PORTRAIT_DROP = 2.4;
 
 const smoothstep = (t: number) => t * t * (3 - 2 * t);
 
@@ -58,7 +58,7 @@ const CameraRig = ({
 }: {
   mouse: RefObject<NormalizedMouse>;
   flight: RefObject<Flight>;
-  /** 1 on wide screens, smaller on narrow ones: pulls the ship in and widens the view. */
+  /** 1 on wide screens, smaller on narrow ones: pulls the drone in and widens the view. */
   squeeze: number;
 }) => {
   const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera;
@@ -68,7 +68,7 @@ const CameraRig = ({
   const scratch = useRef({
     position: new THREE.Vector3(),
     target: new THREE.Vector3(),
-    ship: new THREE.Vector3(),
+    drone: new THREE.Vector3(),
     a: new THREE.Vector3(),
     b: new THREE.Vector3(),
     forward: new THREE.Vector3(),
@@ -113,12 +113,12 @@ const CameraRig = ({
       s.b.fromArray(to.target),
       t,
     );
-    s.ship.lerpVectors(s.a.fromArray(from.ship), s.b.fromArray(to.ship), t);
-    // Narrow screens: pull the ship in, drop it into the empty space under the
+    s.drone.lerpVectors(s.a.fromArray(from.drone), s.b.fromArray(to.drone), t);
+    // Narrow screens: pull the drone in, drop it into the empty space under the
     // buttons, and park it further out so it stays small.
-    s.ship.x *= squeeze;
-    s.ship.y *= 1 + (1 - squeeze) * SHIP_PORTRAIT_DROP;
-    s.ship.z *= 1 + (1 - squeeze) * SHIP_PORTRAIT_DEPTH;
+    s.drone.x *= squeeze;
+    s.drone.y *= 1 + (1 - squeeze) * DRONE_PORTRAIT_DROP;
+    s.drone.z *= 1 + (1 - squeeze) * DRONE_PORTRAIT_DEPTH;
 
     const m = mouse.current;
     if (m) {
@@ -133,7 +133,7 @@ const CameraRig = ({
         position: s.position.clone(),
         target: s.target.clone(),
       };
-      flight.current?.ship.copy(s.ship);
+      flight.current?.drone.copy(s.drone);
     }
     const follow = 1 - Math.exp(-FOLLOW_RATE * delta);
     current.current.position.lerp(s.position, follow);
@@ -141,7 +141,7 @@ const CameraRig = ({
 
     camera.position.copy(current.current.position);
     camera.lookAt(current.current.target);
-    flight.current?.ship.lerp(s.ship, follow);
+    flight.current?.drone.lerp(s.drone, follow);
 
     // Slow wind-up, then a hard lunge: cubic on distance, smoothstep on FOV.
     const w = warpProgress();

@@ -1,0 +1,27 @@
+# District: Silancar, a patrol command centre inside its geofence.
+# District units are world units: plot 3.3 wide, front -Y (glTF +Z), under 3.3 tall
+# so the drone clears it. "Accent" and "AccentFill" take the project colour in buildings.tsx.
+# Node and material names are read by app/_components/projects/world3d/config.ts.
+
+def dark(m) = m | mat("DarkMetal", color=(0.16,0.18,0.26), metallic=0.5, roughness=0.5)
+def panel(m) = m | mat("Panel", color=(0.34,0.37,0.5), metallic=0.4, roughness=0.55)
+def accent(m) = m | mat("Accent", color=(0.05,0.05,0.05), emissive=(1.0,1.0,1.0))
+def lit(m) = m | mat("Windows", color=(0.02,0.08,0.1), emissive=(0.0,0.55,0.65))
+
+Plot = dark(box(3.3,3.3,0.1,at=(0,0,0.05)) | bevel(vertical,0.25))
+PlotEdge = accent(box(2.6,0.05,0.04,at=[(0,-1.6,0.11),(0,1.6,0.11)]))
+
+Hub = panel(cyl(1.0,0.7,8,at=(0,0.25,0.45)))
+HubTop = dark(cyl(0.75,0.35,8,at=(0,0.25,0.97)))
+Screens = lit(box(0.62,0.06,0.3) | move(0,-0.95,0) | radial(8,axis=z) | rot(0,0,22.5) | move(0,0.25,0.52))
+RoofLight = accent(torus(0.72,0.035,segs=8,rings=6,at=(0,0.25,1.16)))
+Mast = dark(cyl(0.05,1.2,8,at=(0,0.25,1.7)))
+MastPlates = panel(box(0.5,0.06,0.1,at=[(0,0.25,1.9),(0,0.25,2.15)]))
+Geofence = mat(torus(1.55,0.03,segs=6,rings=6,at=(0,0,0.16)), "Geofence", color=(0.02,0.1,0.12), emissive=(0.0,0.9,1.0))
+_car = union([box(0.26,0.5,0.12,at=(0,0,0.17)) | bevel(vertical,0.05), box(0.22,0.24,0.1,at=(0,0.02,0.28))])
+Cars = panel(union([_car | move(-0.7,-1.2,0), _car | move(-0.25,-1.2,0), _car | move(0.65,-1.2,0)]))
+CarLights = mat(box(0.2,0.05,0.04,at=[(-0.7,-1.18,0.35),(-0.25,-1.18,0.35),(0.65,-1.18,0.35)]), "PatrolLight", color=(0.02,0.1,0.12), emissive=(0.0,0.9,1.0))
+_unit = union([box(0.2,0.3,0.1), box(0.44,0.05,0.04), box(0.05,0.44,0.04)])
+Orbit0 = accent(_unit | move(1.25,0,1.5)) | pivot((0,0,1.5))
+Orbit1 = accent(_unit | move(-1.0,0.7,2.0)) | pivot((0,0,2.0))
+Orbit2 = accent(_unit | move(0,-1.4,1.75)) | pivot((0,0,1.75))

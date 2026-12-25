@@ -1,14 +1,17 @@
-<!-- SPECKIT START -->
-For additional context about technologies to be used, project structure,
-shell commands, and other important information, read the current plan at
-`specs/001-footer-built-with-note/plan.md`.
+Read `README.md` for commands, project structure and the 3D model pipeline, and
+`.specify/memory/constitution.md` for the rules every change must follow.
 
-Feature: `001-footer-built-with-note` (Footer Built-With Note). Supporting design
-artifacts: `specs/001-footer-built-with-note/research.md`,
-`data-model.md`, `contracts/footer-credit.md`, `quickstart.md`.
+The current design is the cyberpunk redesign, planned in
+`specs/003-cyberpunk-redesign/plan.md`. Earlier specs describe work it replaced.
 
-Key constraints for this feature: the credit renders once per route from
-`app/layout.tsx` (the only shared closing surface — the repo has no footer
-component), uses only existing tokens (`text-xs text-muted-foreground`), adds no
-JavaScript, no dependency, and no new file, and `pnpm lint` (biome) must exit clean.
-<!-- SPECKIT END -->
+Key constraints:
+
+- Colours come from the tokens in `app/globals.css`. Yellow (`--brand`) is for
+  actions, cyan (`--signal`) for data, magenta (`--glitch`) for atmosphere only.
+- WebGL code reads its colours from `app/_components/three/palette.ts`; keep it in
+  step with `globals.css`.
+- three.js is only imported behind the lazy boundaries (`lazy-city-canvas.tsx`,
+  `lazy-project-world.tsx`). Never import it from `projects/data.ts`.
+- Everything must be readable without JavaScript, WebGL or motion.
+- Leave `apps/devtools/` alone unless the task names it.
+- `pnpm lint` must exit clean.

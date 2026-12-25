@@ -43,7 +43,7 @@ const chipVariants: Variants = {
   },
 };
 
-/** 0 = the core star, 1 = inner orbit (daily drivers), 2 = outer orbit. */
+/** 0 = the core, 1 = inner orbit (daily drivers), 2 = outer orbit. */
 type Orbit = 0 | 1 | 2;
 
 const skills: Array<{ label: string; Icon: IconType; orbit: Orbit }> = [
@@ -68,12 +68,12 @@ const skills: Array<{ label: string; Icon: IconType; orbit: Orbit }> = [
   { label: "GraphQL", Icon: SiGraphql, orbit: 2 },
 ];
 
-/** Orbit radius as a percentage of the star-system box. */
+/** Orbit radius as a percentage of the graph box. */
 const ORBIT_RADIUS: Record<Orbit, number> = { 0: 0, 1: 24, 2: 44 };
 
 /**
  * Where a skill sits on its orbit, as CSS custom properties. Only the md+
- * layout reads them; below that the list stays a plain grid. Outer planets
+ * layout reads them; below that the list stays a plain grid. Outer nodes
  * are offset half a step so they never line up behind inner ones.
  */
 function orbitPosition(orbit: Orbit, slot: number, count: number) {

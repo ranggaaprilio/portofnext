@@ -1,0 +1,28 @@
+# District: Keyles, a data vault whose round door faces the sky.
+# District units are world units: plot 3.3 wide, front -Y (glTF +Z), under 3.3 tall
+# so the drone clears it. "Accent" and "AccentFill" take the project colour in buildings.tsx.
+# Node and material names are read by app/_components/projects/world3d/config.ts.
+
+def dark(m) = m | mat("DarkMetal", color=(0.16,0.18,0.26), metallic=0.5, roughness=0.5)
+def panel(m) = m | mat("Panel", color=(0.34,0.37,0.5), metallic=0.4, roughness=0.55)
+def accent(m) = m | mat("Accent", color=(0.05,0.05,0.05), emissive=(1.0,1.0,1.0))
+def lit(m) = m | mat("Windows", color=(0.02,0.08,0.1), emissive=(0.0,0.55,0.65))
+
+Plot = dark(box(3.3,3.3,0.1,at=(0,0,0.05)) | bevel(vertical,0.25))
+PlotEdge = accent(box(2.6,0.05,0.04,at=[(0,-1.6,0.11),(0,1.6,0.11)]))
+
+Block = dark(box(2.5,2.5,1.0,at=(0,0,0.6)) | bevel(vertical,0.3))
+Buttress = panel(box(0.4,2.7,0.7,at=[(1.0,0,0.45),(-1.0,0,0.45)]) | bevel(vertical,0.06))
+ButtressLight = accent(box(0.05,1.8,0.04,at=[(1.0,0,0.82),(-1.0,0,0.82)]))
+Slot = lit(box(0.8,0.05,0.4,at=(0,-1.26,0.4)))
+Collar = panel(pipe(1.05,0.86,0.25) | move(0,0,1.22))
+Well = accent(cyl(0.86,0.04,32,at=(0,0,1.13)))
+# Notched rings: the gaps make the turning readable
+_notch = box(0.16,0.4,0.6,at=[(0,0.76,0),(0,-0.76,0)])
+_notchB = box(0.4,0.14,0.6,at=[(0.5,0,0),(-0.5,0,0)])
+LockRingOuter = panel(pipe(0.84,0.62,0.16) | cut(_notch) | move(0,0,1.32)) | pivot((0,0,1.32))
+LockRingInner = panel(pipe(0.58,0.38,0.16) | cut(_notchB) | move(0,0,1.45)) | pivot((0,0,1.45))
+_key = union([pipe(0.24,0.12,0.09) | move(0,0.36,0), box(0.1,0.62,0.09,at=(0,-0.1,0)), box(0.2,0.09,0.09,at=[(0.1,-0.22,0),(0.1,-0.37,0)])])
+Key = mat(_key | rot(50,0,0) | move(0,0,2.3), "KeyGlow", color=(0.12,0.1,0.0), emissive=(1.0,0.86,0.04)) | pivot((0,0,2.3))
+Pylons = dark(box(0.22,0.22,1.7,at=[(1.38,1.38,0.9),(-1.38,1.38,0.9),(1.38,-1.38,0.9),(-1.38,-1.38,0.9)]))
+PylonTips = accent(box(0.12,0.12,0.12,at=[(1.38,1.38,1.8),(-1.38,1.38,1.8),(1.38,-1.38,1.8),(-1.38,-1.38,1.8)]))

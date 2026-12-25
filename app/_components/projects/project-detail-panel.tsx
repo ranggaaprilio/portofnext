@@ -101,11 +101,11 @@ const ProjectDetailPanel = ({ project, onClose }: ProjectDetailPanelProps) => {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 16, scale: 0.98 }}
           transition={{ duration: 0.4, ease: expoOut }}
-          className="pointer-events-auto max-h-[80vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-border bg-card p-8 outline-none"
+          className="pointer-events-auto max-h-[80vh] w-full max-w-2xl overflow-y-auto border border-border bg-card p-8 outline-none"
         >
           <span
             aria-hidden="true"
-            className="block h-1.5 w-10 rounded-full"
+            className="block h-1 w-10"
             style={{ backgroundColor: project.accent }}
           />
 
@@ -192,7 +192,7 @@ const ProjectDetailPanel = ({ project, onClose }: ProjectDetailPanelProps) => {
                   {...(isExternalLink(project.links.demo)
                     ? { target: "_blank", rel: "noopener noreferrer" }
                     : {})}
-                  className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="cut bg-primary px-5 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                 >
                   Open live&nbsp;↗
                 </a>

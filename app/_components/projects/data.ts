@@ -1,9 +1,9 @@
 /**
  * Single source of truth for the /projects page.
- * Both the SSR grid and the PixiJS arcade world read from PROJECTS — never
+ * Both the SSR grid and the 3D district read from PROJECTS — never
  * duplicate project copy in a component.
  *
- * Keep this module free of `pixi.js` imports: it is part of the shared client
+ * Keep this module free of `three` imports: it is part of the shared client
  * chunk, and a value import here would pull the whole renderer into every page.
  */
 
@@ -14,19 +14,16 @@ export type ProjectStatus =
   | "planned"
   | "prototype";
 
-/**
- * Which mark the Pixi station core draws. Declared here rather than next to the
- * painters so `data.ts` stays the shared module and never imports the renderer.
- */
-export type GlyphKey = "site" | "tools" | "api" | "mobile" | "data" | "locked";
-
 export type ProjectLinks = {
   /** Absolute URL, or a same-origin path such as "/devtools". */
   demo?: string;
   repo?: string;
 };
 
-/** World-space pixels, origin at the world centre, y pointing down. */
+/**
+ * World-space pixels, origin at the world centre, y pointing down. Projects
+ * stand on city-block centres: x a multiple of 160, y an odd multiple of 80.
+ */
 export type WorldPosition = { x: number; y: number };
 
 /**
@@ -46,7 +43,7 @@ export type ProjectShot = {
 };
 
 export type Project = {
-  /** Stable slug. Doubles as the Pixi node key and the `discovered` Set member. */
+  /** Stable slug. Doubles as the building key and the `discovered` Set member. */
   id: string;
   title: string;
   /** One line. Used on the card, the in-world label and the HUD prompt. */
@@ -58,11 +55,9 @@ export type Project = {
   year: string;
   status: ProjectStatus;
   links: ProjectLinks;
-  /** CSS hex. Pixi v8 `fill({ color })` accepts CSS strings, so one value drives both renderers. */
+  /** CSS hex. One value drives both the DOM and the 3D building. */
   accent: string;
   world: WorldPosition;
-  /** Mark drawn inside the station core. Placeholders always render "locked". */
-  icon?: GlyphKey;
   /**
    * Product shots, first one first — the grid card shows only the opener, the
    * detail panel shows all of them. Omit for projects with nothing to show.
@@ -76,7 +71,6 @@ export const WORLD = {
   width: 2400,
   height: 1600,
   gridSize: 80,
-  nodeRadius: 34,
   /** Enter proximity at this distance… */
   interactRadius: 96,
   /** …and leave at this one. The gap is hysteresis, it stops the prompt flickering. */
@@ -84,23 +78,23 @@ export const WORLD = {
   avatarRadius: 16,
 } as const;
 
-const BRAND_ACCENT = "#7c5cf0";
+/** `--brand` as hex; it drives the canvas as well as CSS. */
+const BRAND_ACCENT = "#ffef0a";
 
 export const PROJECTS: readonly Project[] = [
   {
     id: "aprilio-dev",
     title: "aprilio.dev",
     tagline:
-      "This site — dark-first portfolio with a WebGL hero and a 2D arcade project world.",
+      "This site — a cyberpunk portfolio with a 3D city to scroll through and a district of projects to fly over.",
     description:
-      "A personal site built as a playground for interaction work rather than a template fill-in. The hero runs a 2500-point three.js particle field that only mounts on capable pointer devices, and this projects page is a PixiJS arcade world layered over a plain HTML list so nothing is hidden behind the game. Everything degrades on touch and with reduced motion.",
+      "A personal site built as a playground for interaction work rather than a template fill-in. The home page flies a three.js camera through a neon city as you scroll, and this projects page is a small 3D district layered over a plain HTML list, so nothing is hidden behind the game. Everything degrades without WebGL and with reduced motion.",
     tech: [
       "Next.js 14",
       "TypeScript",
       "Tailwind CSS",
       "Framer Motion",
       "three.js / R3F",
-      "PixiJS",
     ],
     role: "Designer & Developer",
     year: "2024 — Present",
@@ -110,8 +104,7 @@ export const PROJECTS: readonly Project[] = [
       repo: "https://github.com/ranggaaprilio/portofnext",
     },
     accent: BRAND_ACCENT,
-    icon: "site",
-    world: { x: -520, y: -260 },
+    world: { x: -480, y: -240 },
   },
   {
     id: "offline-devtools",
@@ -129,8 +122,7 @@ export const PROJECTS: readonly Project[] = [
       repo: "https://github.com/CorentinTh/it-tools",
     },
     accent: "#41b883",
-    icon: "tools",
-    world: { x: 480, y: -180 },
+    world: { x: 480, y: -240 },
     gallery: [
       {
         src: "/projects/devtools/all-tools.jpg",
@@ -170,8 +162,7 @@ export const PROJECTS: readonly Project[] = [
       demo: "https://apac.hubexo.com/products/leadmanager/",
     },
     accent: "#e8402c",
-    icon: "data",
-    world: { x: -620, y: 420 },
+    world: { x: -640, y: 400 },
     gallery: [
       {
         src: "/projects/leadmanager/dashboard.jpg",
@@ -240,8 +231,7 @@ export const PROJECTS: readonly Project[] = [
       demo: "https://na.hubexo.com/products/bidocean/",
     },
     accent: "#2f81c4",
-    icon: "api",
-    world: { x: -120, y: 300 },
+    world: { x: -160, y: 240 },
     gallery: [
       {
         src: "/projects/bid-ocean/dashboard.jpg",
@@ -292,8 +282,7 @@ export const PROJECTS: readonly Project[] = [
       demo: "https://silancar.com/",
     },
     accent: "#3d63dd",
-    icon: "api",
-    world: { x: 340, y: 460 },
+    world: { x: 320, y: 400 },
     gallery: [
       {
         src: "/projects/silancar/fleet-map.jpg",
@@ -349,8 +338,7 @@ export const PROJECTS: readonly Project[] = [
       repo: "https://github.com/ranggaaprilio/keyles",
     },
     accent: "#d9a441",
-    icon: "api",
-    world: { x: 760, y: 240 },
+    world: { x: 800, y: 240 },
     gallery: [
       {
         src: "/projects/keyles/landing.jpg",
@@ -402,8 +390,7 @@ export const PROJECTS: readonly Project[] = [
     status: "live",
     links: {},
     accent: "#4f5bd5",
-    icon: "tools",
-    world: { x: 60, y: -440 },
+    world: { x: 0, y: -400 },
     gallery: [
       {
         src: "/projects/sirius/dashboard.jpg",
@@ -445,8 +432,7 @@ export const PROJECTS: readonly Project[] = [
     status: "live",
     links: {},
     accent: "#d94f3d",
-    icon: "data",
-    world: { x: -880, y: 60 },
+    world: { x: -960, y: 80 },
     gallery: [
       {
         src: "/projects/cmc/dashboard.jpg",

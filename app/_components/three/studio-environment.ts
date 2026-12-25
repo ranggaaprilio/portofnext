@@ -9,7 +9,7 @@ const cache = new WeakMap<THREE.WebGLRenderer, THREE.Texture>();
 
 /**
  * A prefiltered studio environment for metal hulls to reflect. Applied per
- * material rather than as scene.environment, so planets don't pick up studio
+ * material rather than as scene.environment, so the city doesn't pick up studio
  * highlights. Built once per renderer and kept for its lifetime.
  */
 export function useStudioEnvironment(): THREE.Texture {

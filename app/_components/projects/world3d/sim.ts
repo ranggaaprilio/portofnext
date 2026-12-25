@@ -1,6 +1,6 @@
 /**
  * Mutable per-frame state shared by everything inside the Canvas. The rig
- * writes it first each frame; stations, ship and effects only read it. It is
+ * writes it first each frame; buildings, drone and effects only read it. It is
  * a plain object in a ref, never React state — 60fps must not re-render.
  *
  * Positions are world pixels (x right, y down), as in `data.ts`.
@@ -17,7 +17,7 @@ export type Sim = {
   dt: number;
   elapsed: number;
   seen: Set<string>;
-  /** Stations inside interact range, with release hysteresis. */
+  /** Buildings inside interact range, with release hysteresis. */
   active: Set<string>;
   discovered: Set<string>;
   nearestId: string | null;

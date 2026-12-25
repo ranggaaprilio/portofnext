@@ -5,7 +5,7 @@ import CommandBar from "@/app/_components/command-bar/main";
 import Hero from "@/app/_components/hero/main";
 import Mission from "@/app/_components/mission/main";
 import Navbar from "@/app/_components/navbar/main";
-import LazySpaceCanvas from "@/app/_components/three/lazy-space-canvas";
+import LazyCityCanvas from "@/app/_components/three/lazy-city-canvas";
 import WarpFlash from "@/app/_components/three/warp-flash";
 import ScrollProgressBar from "@/app/_components/ui/scroll-progress-bar";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -21,7 +21,7 @@ export default function Home() {
       <SpeedInsights />
       <ScrollProgressBar />
       <Background />
-      <LazySpaceCanvas />
+      <LazyCityCanvas />
       <WarpFlash />
       <Navbar />
       <Hero onOpenCommand={openCommand} />

@@ -60,6 +60,7 @@ const config = {
           foreground: "hsl(var(--brand-foreground))",
         },
         signal: "hsl(var(--signal))",
+        glitch: "hsl(var(--glitch))",
       },
       fontFamily: {
         sans: ["var(--font-inter)"],
@@ -67,9 +68,11 @@ const config = {
         mono: ["var(--font-mono)"],
       },
       borderRadius: {
+        "2xl": "calc(var(--radius) + 2px)",
+        xl: "calc(var(--radius) + 1px)",
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        md: "var(--radius)",
+        sm: "calc(var(--radius) - 1px)",
       },
       keyframes: {
         "accordion-down": {

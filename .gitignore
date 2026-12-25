@@ -43,6 +43,4 @@ yarn-error.log*
 .worktrees/
 .superpowers/
 
-# python bytecode (blender scripts)
-__pycache__/
 *.pyc

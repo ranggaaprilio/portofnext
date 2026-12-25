@@ -1,61 +1,64 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# aprilio.dev
 
-## Getting Started
+Personal portfolio of Rangga Aprilio Utama: a cyberpunk night shift, built with
+Next.js, Tailwind CSS and three.js.
 
-First, run the development server:
+| Route | What it is |
+|---|---|
+| `/` | Landing page. A camera flies through a neon city as you scroll. |
+| `/projects` | A city district explored by drone, plus the same projects as a plain list. |
+| `/contact` | Social links. |
+| `/devtools` | Separate Vite app in `apps/devtools`, served by a rewrite. |
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+All content is server-rendered HTML. The 3D scenes are lazy-loaded decoration,
+and the `/projects` game needs WebGL, a fine pointer and motion enabled.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Getting started
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
-
-## Linting
-
-This project uses [Biome](https://biomejs.dev/) for linting and formatting. Biome is a fast formatter and linter written in Rust that aims to replace ESLint, Prettier, and other tools.
-
-To run the linter:
+Needs Node 21.4.0 and pnpm 9.12.1, both pinned in `mise.toml`.
 
 ```bash
-npx @biomejs/biome check .
+pnpm install
+pnpm dev              # http://localhost:3000
 ```
 
-To automatically fix linting issues:
+`/devtools` returns 404 locally until you run `pnpm build:devtools`.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `pnpm lint` / `pnpm lint:fix` | Check or fix code with Biome |
+| `pnpm build` | Build devtools, then the portfolio |
+| `pnpm build:portfolio` | Build only the Next.js site |
+| `pnpm start` | Serve the production build |
+
+## Where things live
+
+| Path | Contents |
+|---|---|
+| `app/globals.css` | Colour, radius and panel tokens |
+| `app/_components/<area>/` | One folder per page section |
+| `app/_components/three/` | Landing page 3D scene |
+| `app/_components/projects/data.ts` | All project copy and map positions |
+| `app/_components/projects/world3d/` | The `/projects` district |
+| `sculta/` | Scripts for the 3D models |
+| `public/models/city/` | The exported `.glb` files |
+
+## 3D models
+
+Models are scripts for [Sculta](https://www.npmjs.com/package/sculta-3d), and
+the exported files are committed, so a normal build does not need it.
 
 ```bash
-npx @biomejs/biome check --apply .
+sculta/build.sh                          # rebuild every model
+sculta/build.sh /tmp/previews drone      # rebuild one, with a preview image
 ```
 
-To format code:
+Sculta is GPL-3.0 and runs through `npx` as a build tool only; it is not a
+dependency of the site. Node and material names in the scripts are read by
+`landing-models.ts` and `world3d/config.ts`, so rename them in both places.
 
-```bash
-npx @biomejs/biome format .
-```
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
-
-## Schema color
-https://colorhunt.co/palette/eeedebe6b9a69391852f3645
+To add a project: add an entry to `data.ts` on a free city block, write a
+`sculta/<name>.sculta` model, and register it in `world3d/config.ts`. Without a
+model it shows as an empty lot.
