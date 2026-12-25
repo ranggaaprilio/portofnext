@@ -86,9 +86,9 @@ const Contact = () => {
 
       <motion.p
         variants={revealVariants}
-        className="mb-4 font-mono text-xs uppercase tracking-[0.3em] text-brand"
+        className="mb-4 font-mono text-xs uppercase tracking-[0.3em] text-signal"
       >
-        Contact
+        05 {"//"} open a connection
       </motion.p>
       <motion.h1
         variants={revealVariants}
@@ -101,7 +101,7 @@ const Contact = () => {
         className="mt-6 max-w-2xl text-base leading-8 text-muted-foreground md:text-lg"
       >
         You can reach me through these social channels. I&apos;m always open to
-        discussing web development, collaboration, and new opportunities.
+        discussing web development, agentic AI, and new opportunities.
       </motion.p>
 
       <motion.div
@@ -115,9 +115,9 @@ const Contact = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Open ${name} profile`}
-              className="group block h-full rounded-xl border border-border bg-card p-5 text-left transition-colors hover:border-brand/40"
+              className="group block h-full border border-border bg-card p-5 text-left transition-colors hover:border-brand/40"
             >
-              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground transition-colors group-hover:text-brand">
+              <div className="mb-6 flex h-14 w-14 items-center justify-center bg-muted text-muted-foreground transition-colors group-hover:text-brand">
                 <Icon
                   className="h-7 w-7 transition-transform group-hover:scale-110"
                   aria-hidden="true"

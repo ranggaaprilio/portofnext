@@ -25,7 +25,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.aprilio.dev"),
   title: "Rangga Aprilio Utama | Fullstack Developer Portfolio",
-  description: `Experienced Fullstack Developer with ${YEARS_OF_EXPERIENCE} years of expertise in web development, UI/UX design, and modern technologies like React, Vue, Node.js, TypeScript, and Golang.`,
+  description: `Experienced Fullstack Developer with ${YEARS_OF_EXPERIENCE} years of expertise in web development across React, Vue, Node.js, TypeScript, and Golang, now also building agentic AI systems.`,
   keywords: [
     "Fullstack Developer",
     "Web Development",
@@ -35,6 +35,8 @@ export const metadata: Metadata = {
     "Vue",
     "Golang",
     "UI/UX Design",
+    "Agentic AI",
+    "Multi-agent Systems",
   ],
   authors: [{ name: "Rangga Aprilio Utama" }],
   creator: "Rangga Aprilio Utama",
@@ -44,13 +46,13 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://www.aprilio.dev",
     title: "Rangga Aprilio Utama | Fullstack Developer Portfolio",
-    description: `Experienced Fullstack Developer with ${YEARS_OF_EXPERIENCE} years of expertise in web development, UI/UX design, and modern technologies.`,
+    description: `Experienced Fullstack Developer with ${YEARS_OF_EXPERIENCE} years of expertise in web development, now also building agentic AI systems.`,
     siteName: "Rangga Aprilio Utama Portfolio",
   },
   twitter: {
     card: "summary_large_image",
     title: "Rangga Aprilio Utama | Fullstack Developer",
-    description: `Experienced Fullstack Developer with ${YEARS_OF_EXPERIENCE} years of expertise in web development.`,
+    description: `Experienced Fullstack Developer with ${YEARS_OF_EXPERIENCE} years of expertise in web development, now also building agentic AI systems.`,
     creator: "@ranggaAprilio",
   },
   verification: {
