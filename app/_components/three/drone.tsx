@@ -6,7 +6,7 @@ import { type RefObject, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { Flight } from "./camera-rig";
-import { DRONE_URL } from "./landing-models";
+import { DRONE_ROTORS, DRONE_URL, spinRotors } from "./landing-models";
 import { SIGNAL } from "./palette";
 import { useStudioEnvironment } from "./studio-environment";
 import { warpProgress } from "./warp";
@@ -24,7 +24,6 @@ const SCALE = 0.42;
 /** Lifts the exported emissive over the bloom threshold. */
 const GLOW = 1.8;
 const ROTOR_RATE = 24; // rad/s
-const ROTORS = [0, 1, 2, 3].map((i) => `Rotor${i}`);
 
 /**
  * A courier drone escorting the reader down the page. It holds
@@ -53,7 +52,7 @@ const Drone = ({
         object.material = glow;
       }
     });
-    const rotors = ROTORS.map((name) => root.getObjectByName(name));
+    const rotors = DRONE_ROTORS.map((name) => root.getObjectByName(name));
     return { root, rotors, glow: glow as THREE.MeshStandardMaterial | null };
   }, [gltf, environment]);
   const baseGlow = useMemo(() => (glow?.emissiveIntensity ?? 1) * GLOW, [glow]);
@@ -111,10 +110,7 @@ const Drone = ({
     group.quaternion.copy(camera.quaternion);
     group.rotateY(BASE_YAW + (mouse.current?.x ?? 0) * MOUSE_YAW);
     group.rotateX(BASE_PITCH + (mouse.current?.y ?? 0) * 0.15);
-    // Neighbouring rotors turn opposite ways, like a real quadcopter.
-    rotors.forEach((rotor, i) =>
-      rotor?.rotateY(delta * ROTOR_RATE * (i === 0 || i === 3 ? 1 : -1)),
-    );
+    spinRotors(rotors, delta * ROTOR_RATE);
     if (bankRef.current) bankRef.current.rotation.z = m.bank;
     if (glow) {
       glow.emissiveIntensity =
@@ -130,7 +126,7 @@ const Drone = ({
       <pointLight
         position={[0, -0.8, 0.8]}
         color={SIGNAL}
-        intensity={12}
+        intensity={5}
         distance={6}
         decay={2}
       />

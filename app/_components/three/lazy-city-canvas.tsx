@@ -42,7 +42,7 @@ const LazyCityCanvas = () => {
 
   // Past the hero the scene turns into a backdrop, so the copy stays readable.
   const { scrollY } = useScroll();
-  const scrim = useTransform(scrollY, [200, 900], [0, 0.78]);
+  const scrim = useTransform(scrollY, [200, 900], [0, 0.5]);
 
   if (!capable) return null;
 

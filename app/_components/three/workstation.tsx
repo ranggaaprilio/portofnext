@@ -2,20 +2,15 @@
 
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import * as THREE from "three";
 import CityProp from "./city-prop";
 import { LANDING_MODELS } from "./landing-models";
-import { BRAND, GLITCH, SIGNAL } from "./palette";
+import { GLITCH, SIGNAL } from "./palette";
+import { createScreen, drawCode, fileLength } from "./screen";
 import type { Vec3 } from "./waypoints";
 
-const COLUMNS = 34;
-const LINE_HEIGHT = 30;
-const PADDING = 24;
 /** Characters typed per second, and how long a finished file stays up. */
 const TYPE_RATE = 26;
 const HOLD_SECONDS = 4;
-
-const SCREEN_COLOR = "hsl(220, 60%, 7%)";
 
 const MAIN_FILE = [
   "// night-shift.ts",
@@ -50,58 +45,6 @@ const STATS_FILE = [
   "load 0.42",
 ];
 
-const KEYWORDS = /\b(import|from|async|function|const|await|while|return)\b/g;
-
-/** Draws `typed` characters of a file with minimal syntax colouring. */
-function drawCode(
-  ctx: CanvasRenderingContext2D,
-  lines: readonly string[],
-  typed: number,
-) {
-  const { width, height } = ctx.canvas;
-  ctx.fillStyle = SCREEN_COLOR;
-  ctx.fillRect(0, 0, width, height);
-  ctx.font = "22px ui-monospace, monospace";
-  ctx.textBaseline = "top";
-  const advance = ctx.measureText("0").width;
-  let left = typed;
-  for (let row = 0; row < lines.length && left > 0; row++) {
-    const text = lines[row].slice(0, left);
-    left -= lines[row].length + 1;
-    const top = PADDING + row * LINE_HEIGHT;
-    const isAccent = text.startsWith("//") || text.startsWith("$");
-    ctx.fillStyle = isAccent ? BRAND : SIGNAL;
-    ctx.fillText(text, PADDING, top);
-    for (const match of Array.from(text.matchAll(KEYWORDS))) {
-      const x = PADDING + (match.index ?? 0) * advance;
-      ctx.fillStyle = SCREEN_COLOR;
-      ctx.fillRect(x, top, match[0].length * advance, LINE_HEIGHT - 4);
-      ctx.fillStyle = GLITCH;
-      ctx.fillText(match[0], x, top);
-    }
-    if (left <= 0) {
-      ctx.fillStyle = BRAND;
-      ctx.fillRect(PADDING + text.length * advance + 2, top, advance, 22);
-    }
-  }
-}
-
-function createScreen(width: number, height: number) {
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  const map = new THREE.CanvasTexture(canvas);
-  map.colorSpace = THREE.SRGBColorSpace;
-  const material = new THREE.MeshBasicMaterial({
-    map,
-    color: new THREE.Color("white").multiplyScalar(1.5),
-  });
-  return { ctx, map, material };
-}
-
-const fileLength = (lines: readonly string[]) => lines.join("\n").length + 1;
-
 /** The programmer's desk, with code typing itself on the main monitor. */
 const Workstation = ({
   position,
@@ -113,20 +56,17 @@ const Workstation = ({
   scale: number;
 }) => {
   const screens = useMemo(() => {
-    const main = createScreen(COLUMNS * 14 + PADDING * 2, 288 + 116);
+    const main = createScreen(740, 401);
     const left = createScreen(330, 240);
     const right = createScreen(330, 240);
-    if (left.ctx) drawCode(left.ctx, LOG_FILE, fileLength(LOG_FILE));
-    if (right.ctx) drawCode(right.ctx, STATS_FILE, fileLength(STATS_FILE));
+    if (left.ctx) drawCode(left.ctx, LOG_FILE);
+    if (right.ctx) drawCode(right.ctx, STATS_FILE);
     return { main, left, right };
   }, []);
 
   useEffect(
     () => () => {
-      for (const screen of Object.values(screens)) {
-        screen.map.dispose();
-        screen.material.dispose();
-      }
+      for (const screen of Object.values(screens)) screen.dispose();
     },
     [screens],
   );

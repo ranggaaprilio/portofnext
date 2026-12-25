@@ -48,18 +48,15 @@ const Mission = () => {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col px-6">
       <motion.section
-        id="mission"
-        aria-label="Flagship Mission"
+        id="flagship"
+        aria-label="Flagship Project"
         className="scroll-mt-20 py-24"
         variants={sectionVariants}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, margin: "-80px" }}
       >
-        <SectionHeading
-          eyebrow="00 — Flagship Mission"
-          title={flagship.title}
-        />
+        <SectionHeading eyebrow="00 // main process" title={flagship.title} />
 
         <div className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-5">
           {shot && (
@@ -83,7 +80,7 @@ const Mission = () => {
 
           <motion.div
             variants={revealVariants}
-            className="flex flex-col gap-6 md:col-span-2"
+            className="flex h-fit flex-col gap-6 rounded-xl border border-border bg-card/85 p-6 md:col-span-2"
           >
             <p className="font-mono text-xs uppercase tracking-[0.3em] text-signal">
               {flagship.role} · {flagship.year} ·{" "}
@@ -111,7 +108,7 @@ const Mission = () => {
                   onClick={handleWarpClick}
                   className="cut inline-block bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                 >
-                  Open mission log
+                  See all projects
                 </Link>
               </MagneticButton>
             </div>
@@ -120,8 +117,8 @@ const Mission = () => {
 
         {board.length > 0 && (
           <motion.div variants={revealVariants} className="mt-20">
-            <h3 className="font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground">
-              Mission Board
+            <h3 className="font-mono text-xs uppercase tracking-[0.3em] text-signal">
+              Also running
             </h3>
             <ul className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
               {board.map((project) => (

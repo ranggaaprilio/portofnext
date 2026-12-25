@@ -10,12 +10,12 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 
 const STRENGTH = 0.55;
 const RADIUS = 0.45;
-/** Only HDR-bright pixels (engines, lights, star cores) bloom. */
+/** Only HDR-bright pixels (neon, screens, LEDs) bloom. */
 const THRESHOLD = 0.85;
 
 /**
- * Takes over rendering (useFrame priority 1) to add a soft bloom, so engine
- * glow, station lights and the brightest stars read as light sources.
+ * Takes over rendering (useFrame priority 1) to add a soft bloom, so neon,
+ * screens and engine glow read as light sources.
  */
 const Bloom = () => {
   const gl = useThree((state) => state.gl);

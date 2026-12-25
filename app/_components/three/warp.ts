@@ -1,5 +1,5 @@
 /**
- * Shared state for the hyperspace jump from the landing page to /projects.
+ * Shared state for the high-speed jump from the landing page to /projects.
  * The DOM button starts it; the canvas and the flash overlay read it. Kept as
  * a plain module so the canvas can poll it every frame without re-renders.
  */

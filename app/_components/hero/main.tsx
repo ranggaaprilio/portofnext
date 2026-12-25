@@ -194,9 +194,10 @@ const Hero = ({ onOpenCommand }: { onOpenCommand: () => void }) => {
               variants={revealVariants}
               className="max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg"
             >
-              I build reliable web systems end to end — {YEARS_OF_EXPERIENCE}{" "}
-              years of experience across React, Vue, Node.js, TypeScript, and
-              Golang.
+              I build reliable web systems and agentic AI end to end —{" "}
+              {YEARS_OF_EXPERIENCE} years across React, Vue, Node.js,
+              TypeScript, and Golang, now also shipping multi-agent workflows
+              with LangGraph and the Claude Agent SDK.
             </motion.p>
 
             {/* HUD telemetry */}
@@ -268,12 +269,12 @@ const Hero = ({ onOpenCommand }: { onOpenCommand: () => void }) => {
         className="absolute bottom-8 left-1/2 -translate-x-1/2"
       >
         <motion.a
-          href="#mission"
+          href="#flagship"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.4, duration: 0.6, ease: expoOut }}
           className="flex flex-col items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
-          aria-label="Scroll to flagship mission section"
+          aria-label="Scroll to flagship project section"
         >
           <span className="font-mono text-xs uppercase tracking-[0.3em]">
             scroll

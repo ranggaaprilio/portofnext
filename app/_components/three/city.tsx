@@ -3,6 +3,11 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import {
+  buildingGeometry,
+  createRandom,
+  createWindowTexture,
+} from "./buildings";
 import { BACKGROUND, BRAND, GLITCH, SIGNAL } from "./palette";
 
 /** Street level. The camera flies well above it, near y = 0. */
@@ -11,75 +16,6 @@ const Z_START = 4;
 const Z_END = -140;
 /** Half-width of the street, kept clear for the page text. */
 const STREET_HALF_WIDTH = 13;
-/** World units covered by one repeat of the window texture. */
-const WINDOW_TILE = 8;
-const WINDOW_GRID = 16;
-
-/** Deterministic, so the skyline is the same on every visit. */
-const createRandom = (seed: number) => {
-  let state = seed;
-  return () => {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    return state / 4294967296;
-  };
-};
-
-/** A tileable block of dark windows with a few lit ones. */
-function createWindowTexture(): THREE.CanvasTexture {
-  const size = 256;
-  const cell = size / WINDOW_GRID;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (ctx) {
-    const random = createRandom(11);
-    // Mostly cool office light; the accents stay rare so signs stand out.
-    const lit = [...Array(9).fill(SIGNAL), "white", "white", BRAND, GLITCH];
-    ctx.fillStyle = "black";
-    ctx.fillRect(0, 0, size, size);
-    for (let row = 0; row < WINDOW_GRID; row++) {
-      // Whole floors stay dark or busy, which reads as offices, not noise.
-      const busy = random() < 0.3 ? 0.45 : 0.05;
-      for (let column = 0; column < WINDOW_GRID; column++) {
-        if (random() > busy) continue;
-        ctx.globalAlpha = 0.12 + random() * 0.4;
-        ctx.fillStyle = lit[Math.floor(random() * lit.length)];
-        ctx.fillRect(column * cell + 3, row * cell + 5, cell - 6, cell - 10);
-      }
-    }
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  texture.anisotropy = 4;
-  return texture;
-}
-
-/** A box standing on the street, with UVs in world units so windows never stretch. */
-function buildingGeometry(
-  [x, z]: [number, number],
-  [width, height, depth]: [number, number, number],
-  base = STREET_Y,
-): THREE.BufferGeometry {
-  const geometry = new THREE.BoxGeometry(width, height, depth);
-  geometry.translate(x, base + height / 2, z);
-  const position = geometry.getAttribute("position");
-  const normal = geometry.getAttribute("normal");
-  const uv = geometry.getAttribute("uv");
-  for (let i = 0; i < uv.count; i++) {
-    if (Math.abs(normal.getY(i)) > 0.5) {
-      uv.setXY(i, 0, 0);
-      continue;
-    }
-    const along =
-      Math.abs(normal.getX(i)) > 0.5 ? position.getZ(i) : position.getX(i);
-    uv.setXY(i, along / WINDOW_TILE, position.getY(i) / WINDOW_TILE);
-  }
-  return geometry;
-}
-
 type Sign = {
   text: string;
   color: string;
@@ -95,7 +31,7 @@ const SIGNS: readonly Sign[] = [
   { text: "git push", color: GLITCH, position: [12.6, 4, -54], height: 9 },
   { text: "chmod", color: BRAND, position: [-12.6, 5, -64], height: 7 },
   { text: ":3000", color: SIGNAL, position: [12.6, 3, -78], height: 7 },
-  { text: "async", color: GLITCH, position: [-12.6, 4, -92], height: 7 },
+  { text: "async", color: GLITCH, position: [12.6, 7, -92], height: 7 },
 ];
 
 function createSignTexture({ text, color }: Sign): THREE.CanvasTexture {
@@ -140,7 +76,9 @@ const City = ({
 
   const { geometry, material, windows } = useMemo(() => {
     const random = createRandom(2077);
-    const boxes = [buildingGeometry([x, z], [width, y - STREET_Y, depth])];
+    const boxes = [
+      buildingGeometry([x, z], [width, y - STREET_Y, depth], STREET_Y),
+    ];
     for (const side of [-1, 1]) {
       let cursor = Z_START;
       while (cursor > Z_END) {
@@ -150,7 +88,7 @@ const City = ({
         const setback = random() * 3;
         const cx = side * (STREET_HALF_WIDTH + setback + w / 2);
         const cz = cursor - d / 2;
-        boxes.push(buildingGeometry([cx, cz], [w, h, d]));
+        boxes.push(buildingGeometry([cx, cz], [w, h, d], STREET_Y));
         // A narrower top storey breaks up the skyline.
         if (random() > 0.4) {
           boxes.push(

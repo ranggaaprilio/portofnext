@@ -24,21 +24,21 @@ export const WAYPOINTS: readonly Waypoint[] = [
     drone: [1.6, 2.5, -7],
   },
   {
-    section: "mission",
+    section: "flagship",
     camera: [0, 0.2, -6],
-    target: [-5, 1, -18],
+    target: [1, 1, -18],
     drone: [4.6, -2.4, -8],
   },
   {
     section: "about",
     camera: [0, 0.5, -18],
-    target: [3, -0.5, -32],
+    target: [1.5, 0.5, -32],
     drone: [4.6, -2.4, -8],
   },
   {
     section: "experience",
     camera: [0, 1, -44],
-    target: [2, 0.5, -58],
+    target: [0, 0.6, -58],
     drone: [4.6, -2.4, -8],
   },
   {
@@ -54,3 +54,14 @@ export const ARRIVE_VIEWPORT_RATIO = 0.35;
 
 /** The hero's rooftop. The workstation stands on it, so its y is the roof height. */
 export const ROOFTOP = { x: 4, y: -3, z: -1.8, width: 9, depth: 5 };
+
+/**
+ * One set piece per section, placed up and to the right of that section's pose:
+ * the space beside the heading, where no copy runs.
+ */
+export const PROP_POSITIONS = {
+  aiCore: [7.6, 5, -20] as Vec3,
+  kiosk: [8.6, 5, -33] as Vec3,
+  /** Straddles the flight path, so the camera flies through it to Skills. */
+  serverAisle: [0, -3, -48.5] as Vec3,
+};

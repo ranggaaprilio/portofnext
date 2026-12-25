@@ -10,7 +10,7 @@ import { YEARS_OF_EXPERIENCE } from "@/lib/career";
 export type IntentAction =
   /** Scroll the landing page to the section with this DOM id. */
   | { type: "scroll"; target: string }
-  /** Hyperspace jump to another route. */
+  /** High-speed jump to another route. */
   | { type: "warp"; href: string }
   /** Plain client-side navigation. */
   | { type: "route"; href: string };
@@ -24,7 +24,7 @@ export type Intent = {
   keywords: readonly string[];
   reply: readonly string[];
   action?: IntentAction;
-  /** Button text for the action, e.g. "Open flight log". */
+  /** Button text for the action, e.g. "Open git log". */
   actionLabel?: string;
 };
 
@@ -33,7 +33,7 @@ const sirius = findProject("sirius");
 const INTENTS_WITHOUT_HELP: readonly Intent[] = [
   {
     command: "sirius",
-    summary: "The flagship AI mission",
+    summary: "The flagship AI platform",
     keywords: [
       "sirius",
       "ai",
@@ -51,38 +51,39 @@ const INTENTS_WITHOUT_HELP: readonly Intent[] = [
           `Role: ${sirius.role} · ${sirius.year}`,
           `Stack: ${sirius.tech.slice(0, 5).join(", ")}`,
         ]
-      : ["The flagship mission briefing is offline right now."],
-    action: { type: "scroll", target: "mission" },
-    actionLabel: "Open mission briefing",
+      : ["The flagship process is not responding right now."],
+    action: { type: "scroll", target: "flagship" },
+    actionLabel: "Attach to main process",
   },
   {
     command: "about",
-    summary: "Who is flying this ship",
+    summary: "Who runs this machine",
     keywords: ["about", "who", "rangga", "aprilio", "bio", "profile", "pilot"],
     reply: [
       `Rangga Aprilio Utama: Fullstack Developer, ${YEARS_OF_EXPERIENCE} years building reliable web systems end to end.`,
     ],
     action: { type: "scroll", target: "about" },
-    actionLabel: "Open pilot dossier",
+    actionLabel: "Run whoami",
   },
   {
     command: "projects",
-    summary: "Jump to every mission",
+    summary: "List every deployment",
     keywords: [
       "projects",
       "project",
       "portfolio",
       "missions",
+      "deployments",
       "built",
       "showcase",
     ],
-    reply: ["Plotting a hyperspace jump to the mission map."],
+    reply: ["Opening a connection to the project district."],
     action: { type: "warp", href: "/projects" },
-    actionLabel: "Warp to projects",
+    actionLabel: "Connect to projects",
   },
   {
     command: "experience",
-    summary: "Flight log of past roles",
+    summary: "Commit history of past roles",
     keywords: [
       "experience",
       "work",
@@ -90,17 +91,18 @@ const INTENTS_WITHOUT_HELP: readonly Intent[] = [
       "jobs",
       "career",
       "history",
+      "log",
       "hubexo",
     ],
     reply: [
-      `Flight log covers ${YEARS_OF_EXPERIENCE} years of full-time roles, from programmer to fullstack developer.`,
+      `The log covers ${YEARS_OF_EXPERIENCE} years of full-time roles, from programmer to fullstack developer.`,
     ],
     action: { type: "scroll", target: "experience" },
-    actionLabel: "Open flight log",
+    actionLabel: "Open git log",
   },
   {
     command: "skills",
-    summary: "The tech star system",
+    summary: "The dependency graph",
     keywords: [
       "skills",
       "skill",
@@ -117,11 +119,11 @@ const INTENTS_WITHOUT_HELP: readonly Intent[] = [
       "Core: TypeScript. Frontend: React, Vue. Backend: Node.js, Go. Data: PostgreSQL, Redis, Elasticsearch.",
     ],
     action: { type: "scroll", target: "skills" },
-    actionLabel: "Open star system",
+    actionLabel: "Open dependencies",
   },
   {
     command: "contact",
-    summary: "Open a transmission channel",
+    summary: "Open a connection",
     keywords: [
       "contact",
       "email",
@@ -131,7 +133,7 @@ const INTENTS_WITHOUT_HELP: readonly Intent[] = [
       "talk",
       "available",
     ],
-    reply: ["Channel open. Rangga is available for work."],
+    reply: ["Port open. Rangga is available for work."],
     action: { type: "route", href: "/contact" },
     actionLabel: "Go to contact",
   },

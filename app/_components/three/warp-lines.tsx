@@ -13,7 +13,7 @@ const SPEED = 260; // units per second at full warp
 const MAX_LENGTH = 30;
 
 /**
- * Hyperspace streaks: line segments in a tunnel around the camera that rush
+ * Data streaks: line segments in a tunnel around the camera that rush
  * past and stretch as the jump builds. Hidden and idle until a warp starts.
  */
 const WarpLines = () => {

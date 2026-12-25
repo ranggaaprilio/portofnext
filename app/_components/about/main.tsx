@@ -167,11 +167,11 @@ const AboutMe = () => {
         whileInView="visible"
         viewport={{ once: true, margin: "-80px" }}
       >
-        <SectionHeading eyebrow="01 — Pilot Dossier" title="About Me" />
+        <SectionHeading eyebrow="01 // whoami" title="About Me" />
 
         <div className="mt-12 grid grid-cols-1 gap-12 md:grid-cols-2">
           {/* Bio + education */}
-          <div>
+          <div className="h-fit rounded-xl border border-border bg-card/85 p-6">
             <motion.p
               variants={revealVariants}
               className="text-base md:text-lg leading-relaxed text-muted-foreground"
@@ -298,18 +298,23 @@ const AboutMe = () => {
         whileInView="visible"
         viewport={{ once: true, margin: "-80px" }}
       >
-        <SectionHeading eyebrow="02 — Flight Log" title="Work Experience" />
+        <SectionHeading eyebrow="02 // git log" title="Work Experience" />
 
         <ol className="relative mt-12 space-y-6 border-l border-border pl-8">
           {experience.map((job) => (
             <li key={job.name} className="relative">
-              {/* Log marker on the timeline rail */}
+              {/* Commit marker on the branch line */}
               <span
                 aria-hidden="true"
-                className="absolute -left-[2.3rem] top-7 h-2.5 w-2.5 rounded-full bg-signal"
+                className="absolute -left-[2.3rem] top-0.5 h-2.5 w-2.5 rotate-45 bg-signal"
               />
               <p className="mb-2 font-mono text-xs uppercase tracking-[0.3em] text-signal">
                 [{job.period}]
+                {job.period.endsWith("Present") && (
+                  <span aria-hidden="true" className="ml-3 text-brand">
+                    HEAD
+                  </span>
+                )}
               </p>
               <TiltCard
                 variants={revealVariants}
@@ -360,7 +365,7 @@ const AboutMe = () => {
         viewport={{ once: true, margin: "-80px" }}
       >
         <SectionHeading
-          eyebrow="03 — Star System"
+          eyebrow="03 // dependencies"
           title="Skills and Abilities"
         />
         <div className="mt-12">

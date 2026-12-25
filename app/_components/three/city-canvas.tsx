@@ -7,13 +7,16 @@ import * as THREE from "three";
 import Bloom from "./bloom";
 import CameraRig, { type Flight } from "./camera-rig";
 import City from "./city";
+import CityProp from "./city-prop";
 import Drone from "./drone";
+import Kiosk from "./kiosk";
+import { LANDING_MODELS } from "./landing-models";
 import NeuralLinks from "./neural-links";
 import { BACKGROUND, GLITCH } from "./palette";
 import Rain from "./rain";
 import { setWarpReady } from "./warp";
 import WarpLines from "./warp-lines";
-import { ROOFTOP } from "./waypoints";
+import { PROP_POSITIONS, ROOFTOP, type Vec3 } from "./waypoints";
 import Workstation from "./workstation";
 
 /** Towers fade into the night between these distances from the camera. */
@@ -62,10 +65,28 @@ function useViewport() {
   return viewport;
 }
 
+/** True once the browser is idle, so below-the-fold models don't compete with first paint. */
+function useIdle(): boolean {
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(() => setIdle(true), {
+        timeout: 2000,
+      });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(() => setIdle(true), 1200);
+    return () => clearTimeout(id);
+  }, []);
+  return idle;
+}
+
 const CityCanvas = () => {
   const mouse = useMousePosition();
   const flight = useRef<Flight>({ drone: new THREE.Vector3() });
+  const idle = useIdle();
   const { squeeze, lowPower } = useViewport();
+  const at = ([x, y, z]: Vec3): Vec3 => [x * squeeze, y, z];
   // Narrow screens keep the desk in frame by shrinking it towards the centre.
   const rooftop = {
     ...ROOFTOP,
@@ -115,6 +136,21 @@ const CityCanvas = () => {
         />
         <Drone mouse={mouse} flight={flight} />
       </Suspense>
+      {idle && (
+        <Suspense fallback={null}>
+          <group position={at(PROP_POSITIONS.aiCore)} scale={squeeze}>
+            <CityProp config={LANDING_MODELS.aiCore} />
+          </group>
+          <Kiosk
+            position={at(PROP_POSITIONS.kiosk)}
+            rotationY={-0.35}
+            scale={squeeze}
+          />
+          <group position={PROP_POSITIONS.serverAisle}>
+            <CityProp config={LANDING_MODELS.serverAisle} />
+          </group>
+        </Suspense>
+      )}
     </Canvas>
   );
 };
