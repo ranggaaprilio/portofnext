@@ -1,0 +1,40 @@
+# Hero set piece: a programmer's desk at night. Z-up, front faces -Y (glTF +Z).
+# Node and material names are read by app/_components/three/landing-models.ts.
+
+def dark(m) = m | mat("DarkMetal", color=(0.16,0.18,0.26), metallic=0.7, roughness=0.4)
+def panel(m) = m | mat("Panel", color=(0.24,0.26,0.36), metallic=0.4, roughness=0.55)
+def cyan(m) = m | mat("CyanGlow", color=(0.02,0.1,0.12), emissive=(0.0,0.9,1.0))
+def pink(m) = m | mat("PinkGlow", color=(0.12,0.01,0.06), emissive=(1.0,0.12,0.6))
+
+# Desk
+Desk = dark(box(5.2,1.9,0.12,at=(0,0,1.4)) | bevel(sharp,0.03))
+DeskEdge = cyan(box(5.0,0.03,0.03,at=(0,-0.96,1.36)))
+Legs = panel(box(0.12,1.6,1.34) | array(2,(4.7,0,0)) | move(-2.35,0,0.67))
+
+# Main monitor, slightly forward; two wings angled in
+Monitor = dark(box(2.3,0.09,1.32,at=(0,0.45,2.42)) | bevel(sharp,0.03))
+Stand = panel(box(0.16,0.12,0.5,at=(0,0.55,1.66)) | add(box(0.8,0.45,0.05,at=(0,0.5,1.48))))
+Screen = box(2.18,0.02,1.2,at=(0,0.395,2.42)) | mat("ScreenBase", color=(0.02,0.05,0.09), roughness=0.3)
+WingLeft = dark(box(1.4,0.08,1.0) | bevel(sharp,0.03) | rot(0,0,24) | move(-1.86,0.2,2.3))
+WingRight = dark(box(1.4,0.08,1.0) | bevel(sharp,0.03) | rot(0,0,-24) | move(1.86,0.2,2.3))
+WingStands = panel(box(0.1,0.1,0.44) | array(2,(3.72,0,0)) | move(-1.86,0.3,1.62))
+
+# Keyboard, mouse, mug
+Keyboard = panel(box(1.35,0.46,0.06,at=(0,-0.42,1.49)) | bevel(sharp,0.015))
+Keys = cyan(box(0.066,0.066,0.03) | array(13,(0.093,0,0)) | array(4,(0,0.093,0)) | move(-0.558,-0.56,1.535))
+Mouse = panel(box(0.17,0.28,0.08,at=(0.95,-0.42,1.5)) | bevel(sharp,0.03))
+Mug = panel(cyl(0.11,0.26,16,at=(-1.15,-0.4,1.59)) | cut(cyl(0.09,0.26,16,at=(-1.15,-0.4,1.63))))
+
+# Tower PC with a lit window and two fans that spin about their own axis
+Tower = dark(box(0.8,1.4,1.7,at=(3.2,0,0.85)) | bevel(vertical,0.05))
+TowerTrim = pink(box(0.03,0.02,1.5) | array(2,(0.66,0,0)) | move(2.87,-0.71,0.85))
+FanRings = cyan(torus(0.24,0.022,segs=24,rings=8) | rot(90,0,0) | array(2,(0,0,0.66)) | move(3.2,-0.71,0.52))
+_blade = box(0.38,0.02,0.07) | rot(25,0,0)
+FanA = panel(union([_blade, box(0.07,0.02,0.38)]) | move(3.2,-0.72,0.52)) | pivot("center")
+FanB = panel(union([_blade, box(0.07,0.02,0.38)]) | move(3.2,-0.72,1.18)) | pivot("center")
+
+# Neon sign: </>
+def bar(l, a) = box(l,0.07,0.07) | rot(0,a,0)
+SignLeft = pink(union([bar(0.72,-40) | move(-1.15,0,0.21), bar(0.72,40) | move(-1.15,0,-0.21)]) | move(0,0.75,4.05))
+SignRight = pink(union([bar(0.72,40) | move(1.15,0,0.21), bar(0.72,-40) | move(1.15,0,-0.21)]) | move(0,0.75,4.05))
+SignSlash = box(1.25,0.07,0.07) | rot(0,-68,0) | move(0,0.75,4.05) | mat("SignCore", color=(0.12,0.1,0.0), emissive=(1.0,0.86,0.04))

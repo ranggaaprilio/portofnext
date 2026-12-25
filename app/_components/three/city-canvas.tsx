@@ -6,38 +6,30 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import Bloom from "./bloom";
 import CameraRig, { type Flight } from "./camera-rig";
-import HeroShip from "./hero-ship";
-import { LANDING_MODELS } from "./landing-models";
+import City from "./city";
+import Drone from "./drone";
 import NeuralLinks from "./neural-links";
-import { RockCluster, SpaceProp } from "./space-prop";
-import Starfield from "./starfield";
+import { BACKGROUND, GLITCH } from "./palette";
+import Rain from "./rain";
 import { setWarpReady } from "./warp";
 import WarpLines from "./warp-lines";
-import { PROP_POSITIONS, type Vec3 } from "./waypoints";
+import { ROOFTOP } from "./waypoints";
+import Workstation from "./workstation";
 
-/** Matches the page's --background, so the canvas edge never shows. */
-const SPACE_COLOR = "#0a0a0a";
-/** Sun to the right of the camera: planets lit mostly face-on with a terminator on their left. */
-const SUN_POSITION: [number, number, number] = [25, 10, 25];
-/**
- * Props further than this from the camera fade into the background colour, so
- * each section only shows its own set piece. Atmosphere shells read the same fog.
- */
-const FADE: [number, number] = [26, 40];
+/** Towers fade into the night between these distances from the camera. */
+const FOG: [number, number] = [16, 78];
 
-/** One hard sun for crisp terminators plus a faint cool fill for the night sides. */
-const SpaceLights = () => {
-  return (
-    <>
-      <directionalLight
-        position={SUN_POSITION}
-        intensity={3.2}
-        color="#fff4e6"
-      />
-      <hemisphereLight args={["#8fa6ff", "#05060a", 0.08]} />
-    </>
-  );
-};
+/** Moonlight from the front right, plus the city's own glow from both sides. */
+const NightLights = () => (
+  <>
+    <hemisphereLight args={["hsl(225, 70%, 65%)", GLITCH, 0.5]} />
+    <directionalLight
+      position={[12, 14, 18]}
+      intensity={1.1}
+      color="hsl(215, 80%, 80%)"
+    />
+  </>
+);
 
 const COARSE_POINTER_QUERY = "(pointer: coarse)";
 /** Aspect ratio the layout was composed for; narrower screens squeeze in. */
@@ -49,7 +41,7 @@ const squeezeFor = (width: number, height: number) =>
 
 /**
  * How narrow the screen is (1 = desktop landscape) and whether this is a
- * touch device, which gets the light render path: no bloom, fewer stars,
+ * touch device, which gets the light render path: no bloom, less rain,
  * lower pixel ratio.
  */
 function useViewport() {
@@ -70,28 +62,16 @@ function useViewport() {
   return viewport;
 }
 
-/** True once the browser is idle, so below-the-fold models don't compete with first paint. */
-function useIdle(): boolean {
-  const [idle, setIdle] = useState(false);
-  useEffect(() => {
-    if ("requestIdleCallback" in window) {
-      const id = window.requestIdleCallback(() => setIdle(true), {
-        timeout: 2000,
-      });
-      return () => window.cancelIdleCallback(id);
-    }
-    const id = setTimeout(() => setIdle(true), 1200);
-    return () => clearTimeout(id);
-  }, []);
-  return idle;
-}
-
-const SpaceCanvas = () => {
+const CityCanvas = () => {
   const mouse = useMousePosition();
-  const flight = useRef<Flight>({ ship: new THREE.Vector3() });
-  const idle = useIdle();
+  const flight = useRef<Flight>({ drone: new THREE.Vector3() });
   const { squeeze, lowPower } = useViewport();
-  const at = (p: Vec3): Vec3 => [p[0] * squeeze, p[1], p[2]];
+  // Narrow screens keep the desk in frame by shrinking it towards the centre.
+  const rooftop = {
+    ...ROOFTOP,
+    x: ROOFTOP.x * squeeze * squeeze,
+    width: ROOFTOP.width * squeeze,
+  };
   const [frameloop, setFrameloop] = useState<"always" | "never">("always");
 
   useEffect(() => {
@@ -118,36 +98,25 @@ const SpaceCanvas = () => {
         gl.toneMapping = THREE.NeutralToneMapping;
       }}
     >
-      <color attach="background" args={[SPACE_COLOR]} />
-      <fog attach="fog" args={[SPACE_COLOR, ...FADE]} />
-      <SpaceLights />
+      <color attach="background" args={[BACKGROUND]} />
+      <fog attach="fog" args={[BACKGROUND, ...FOG]} />
+      <NightLights />
       {!lowPower && <Bloom />}
       <CameraRig mouse={mouse} flight={flight} squeeze={squeeze} />
-      <Starfield density={lowPower ? 0.5 : 1} />
+      <City rooftop={rooftop} reflections={!lowPower} />
+      <Rain density={lowPower ? 0.4 : 1} />
       {!lowPower && <NeuralLinks mouse={mouse} />}
       <WarpLines />
       <Suspense fallback={null}>
-        <HeroShip mouse={mouse} flight={flight} />
-        <SpaceProp
-          config={LANDING_MODELS.mars}
-          position={at(PROP_POSITIONS.mars)}
+        <Workstation
+          position={[rooftop.x, rooftop.y, rooftop.z]}
+          rotationY={-0.3}
+          scale={squeeze}
         />
+        <Drone mouse={mouse} flight={flight} />
       </Suspense>
-      {idle && (
-        <Suspense fallback={null}>
-          <SpaceProp
-            config={LANDING_MODELS.terra}
-            position={at(PROP_POSITIONS.terra)}
-          />
-          <SpaceProp
-            config={LANDING_MODELS.station}
-            position={at(PROP_POSITIONS.station)}
-          />
-          <RockCluster position={PROP_POSITIONS.rocks} squeeze={squeeze} />
-        </Suspense>
-      )}
     </Canvas>
   );
 };
 
-export default SpaceCanvas;
+export default CityCanvas;

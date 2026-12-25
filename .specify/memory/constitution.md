@@ -1,7 +1,13 @@
 <!--
 Sync Impact Report
 ==================
-Version change: (unpopulated template) → 1.0.0
+Version change: 1.0.0 → 2.0.0 (2026-12-25)
+Amendment: Principle I accent rule. Violet as the only accent is replaced by three
+tokens with fixed roles (brand yellow, signal cyan, glitch magenta).
+Motivation: the cyberpunk redesign, specs/003-cyberpunk-redesign/plan.md.
+Migration: tokens keep their names, so existing classes restyle in place.
+
+Earlier: (unpopulated template) → 1.0.0
 Bump rationale: Initial ratification. The file previously held only the
 unfilled template placeholders, so this is the first adoption of concrete
 principles — a MAJOR version by the rules below (redefining an unratified
@@ -51,8 +57,10 @@ Tailwind aliases declared in `tailwind.config.ts` (`bg-background`,
 - Components MUST NOT hardcode hex, `rgb()`/`hsl()` values, or one-off palette
   colors. Repeating an arbitrary value more than once is a signal to promote it
   to a token.
-- `--brand` (violet `253 55% 57%`) is the only accent. Any new hue MUST be
-  justified as a semantic token added to `app/globals.css` and
+- Accents have fixed roles and MUST NOT be swapped: `--brand` (yellow
+  `56 100% 52%`) marks actions, `--signal` (cyan `184 100% 50%`) marks data and
+  status, `--glitch` (magenta `328 100% 58%`) is atmosphere only (scene lights,
+  hover effects), never body text. Any new hue MUST be justified as a semantic token added to `app/globals.css` and
   `tailwind.config.ts` in the same change.
 - Typography MUST use the registered families (`font-sans` → `--font-inter`,
   `font-display` → `--font-display`, `font-mono` → `--font-mono`) and the
@@ -225,4 +233,4 @@ keeps that trade-off safe.
   `.sisyphus/plans/`. Those documents describe how; this constitution states
   what must remain true.
 
-**Version**: 1.0.0 | **Ratified**: 2026-07-25 | **Last Amended**: 2026-07-25
+**Version**: 2.0.0 | **Ratified**: 2026-07-25 | **Last Amended**: 2026-12-25

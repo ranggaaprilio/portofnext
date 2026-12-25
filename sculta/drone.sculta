@@ -1,0 +1,24 @@
+# Courier drone: escorts the reader down the landing page. Nose is +Y (glTF -Z).
+# Rotor nodes and the EngineGlow material are read by app/_components/three/drone.tsx.
+
+def dark(m) = m | mat("Hull", color=(0.2,0.22,0.32), metallic=0.75, roughness=0.35)
+def panel(m) = m | mat("Panel", color=(0.36,0.39,0.5), metallic=0.5, roughness=0.5)
+def glow(m) = m | mat("EngineGlow", color=(0.02,0.1,0.12), emissive=(0.0,0.9,1.0))
+
+Body = dark(box(0.9,1.7,0.42) | bevel(sharp,0.13))
+Canopy = panel(box(0.6,0.9,0.2,at=(0,0.05,0.27)) | bevel(sharp,0.07))
+Stripe = box(0.12,1.0,0.03,at=(0,-0.05,0.38)) | mat("Stripe", color=(0.12,0.1,0.0), emissive=(1.0,0.86,0.04))
+Eye = glow(box(0.5,0.04,0.09,at=(0,0.85,0.02)))
+Tail = box(0.56,0.04,0.1,at=(0,-0.85,0.04)) | mat("TailGlow", color=(0.12,0.01,0.06), emissive=(1.0,0.12,0.6))
+Arms = panel(union([box(2.7,0.14,0.09) | rot(0,0,38), box(2.7,0.14,0.09) | rot(0,0,-38)]))
+
+_spots = [(1.06,0.83,0.06),(-1.06,0.83,0.06),(1.06,-0.83,0.06),(-1.06,-0.83,0.06)]
+Guards = dark(torus(0.47,0.045,segs=28,rings=8,at=_spots))
+Halos = glow(torus(0.47,0.018,segs=28,rings=6,at=[(1.06,0.83,0.0),(-1.06,0.83,0.0),(1.06,-0.83,0.0),(-1.06,-0.83,0.0)]))
+Pods = panel(cyl(0.1,0.2,12,at=_spots))
+_rotor = box(0.82,0.07,0.02)
+Rotor0 = panel(_rotor | move(1.06,0.83,0.18)) | pivot("center")
+Rotor1 = panel(_rotor | move(-1.06,0.83,0.18)) | pivot("center")
+Rotor2 = panel(_rotor | move(1.06,-0.83,0.18)) | pivot("center")
+Rotor3 = panel(_rotor | move(-1.06,-0.83,0.18)) | pivot("center")
+Cargo = dark(box(0.5,0.7,0.26,at=(0,-0.05,-0.32)) | bevel(sharp,0.05))

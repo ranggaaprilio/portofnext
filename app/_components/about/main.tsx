@@ -223,7 +223,13 @@ const AboutMe = () => {
                         {entry.program}
                       </p>
                       <span className="text-sm text-muted-foreground">
-                        IPK : <Badge>{entry.gpa}</Badge>
+                        IPK :{" "}
+                        <Badge
+                          variant="secondary"
+                          className="rounded-sm font-mono"
+                        >
+                          {entry.gpa}
+                        </Badge>
                       </span>
                     </div>
                   </div>

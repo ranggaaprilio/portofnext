@@ -200,7 +200,7 @@ const CommandPanel = ({
                 key={intent.command}
                 type="button"
                 onClick={() => onSubmit(intent.command)}
-                className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-signal/40 hover:text-foreground"
+                className="rounded-sm border border-border px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-signal/40 hover:text-foreground"
               >
                 {intent.command}
               </button>

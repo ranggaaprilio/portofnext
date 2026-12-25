@@ -80,7 +80,7 @@ const Contact = () => {
       className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col items-center justify-center px-6 py-28 text-center"
     >
       <div
-        className="pointer-events-none absolute inset-x-0 top-24 mx-auto h-72 max-w-xl rounded-full bg-brand/10 blur-3xl"
+        className="pointer-events-none absolute inset-x-0 top-24 mx-auto h-72 max-w-xl rounded-full bg-signal/5 blur-3xl"
         aria-hidden="true"
       />
 

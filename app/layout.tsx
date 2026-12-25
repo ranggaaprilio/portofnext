@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Chakra_Petch, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { YEARS_OF_EXPERIENCE } from "@/lib/career";
 
@@ -9,8 +9,9 @@ const inter = Inter({
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
+const chakraPetch = Chakra_Petch({
   subsets: ["latin"],
+  weight: ["600", "700"],
   variable: "--font-display",
   display: "swap",
 });
@@ -73,8 +74,16 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body
-        className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} font-sans`}
+        className={`${inter.variable} ${chakraPetch.variable} ${jetbrainsMono.variable} font-sans`}
       >
+        {/* Entrance animations render at opacity 0; without JS nothing would reveal them. */}
+        <noscript>
+          <style>
+            {
+              "[style*=opacity\\:0]:not([aria-hidden]){opacity:1!important;transform:none!important;filter:none!important}"
+            }
+          </style>
+        </noscript>
         {children}
         <p className="mx-auto w-full max-w-6xl px-6 pt-4 pb-8 text-center text-xs text-muted-foreground">
           Built with Next.js and Tailwind CSS

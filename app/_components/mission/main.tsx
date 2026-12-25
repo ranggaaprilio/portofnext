@@ -98,7 +98,9 @@ const Mission = () => {
             <ul className="flex flex-wrap gap-2" aria-label="Sirius tech stack">
               {flagship.tech.map((tech) => (
                 <li key={tech}>
-                  <Badge>{tech}</Badge>
+                  <Badge variant="secondary" className="rounded-sm font-mono">
+                    {tech}
+                  </Badge>
                 </li>
               ))}
             </ul>
@@ -107,7 +109,7 @@ const Mission = () => {
                 <Link
                   href="/projects"
                   onClick={handleWarpClick}
-                  className="inline-block rounded-full bg-primary px-6 py-3 text-sm text-primary-foreground transition-colors hover:bg-primary/90"
+                  className="cut inline-block bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                 >
                   Open mission log
                 </Link>

@@ -32,13 +32,13 @@ const SectionHeading = ({
   <>
     <motion.p
       variants={eyebrowVariants}
-      className="origin-left font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground"
+      className="origin-left font-mono text-xs uppercase tracking-[0.3em] text-signal"
     >
       {eyebrow}
     </motion.p>
     <motion.h2
       variants={titleVariants}
-      className="mt-3 font-display text-4xl tracking-[-0.02em] md:text-5xl"
+      className="mt-3 font-display text-4xl font-semibold tracking-[-0.01em] md:text-5xl"
     >
       {title}
     </motion.h2>

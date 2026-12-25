@@ -3,6 +3,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { SIGNAL } from "./palette";
 import { warpProgress } from "./warp";
 
 const COUNT = 500;
@@ -36,7 +37,7 @@ const WarpLines = () => {
     );
     const material = new THREE.LineBasicMaterial({
       // Over 1.0 so the streaks clear the bloom threshold.
-      color: new THREE.Color("#c4b5fd").multiplyScalar(2.2),
+      color: new THREE.Color(SIGNAL).multiplyScalar(2.2),
       transparent: true,
       opacity: 0,
       depthWrite: false,

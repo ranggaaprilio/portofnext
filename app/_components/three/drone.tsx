@@ -1,46 +1,51 @@
 "use client";
 
-import { BRAND_LIGHT } from "@/app/_components/projects/world/tuning";
-import { SHIP_SCALE } from "@/app/_components/projects/world3d/config";
 import type { NormalizedMouse } from "@/hooks/use-mouse-position";
 import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import { type RefObject, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { Flight } from "./camera-rig";
-import { SHIP_HD_URL } from "./landing-models";
+import { DRONE_URL } from "./landing-models";
+import { SIGNAL } from "./palette";
 import { useStudioEnvironment } from "./studio-environment";
 import { warpProgress } from "./warp";
 
-/** Ship trails its camera-space slot by this rate, so camera moves read as flight. */
+/** The drone trails its camera-space slot by this rate, so camera moves read as flight. */
 const TRAIL_RATE = 2.5; // per second
 const BANK_GAIN = 0.35;
 const BANK_MAX = 0.6;
 const MOUSE_YAW = 0.35;
-/** Three-quarter view of the hull instead of a flat look at the engines. */
+/** Three-quarter view from slightly above, so all four rotors read. */
 const BASE_YAW = 0.55;
+const BASE_PITCH = 0.4;
 const REFLECTIONS = 0.6;
+const SCALE = 0.42;
+/** Lifts the exported emissive over the bloom threshold. */
+const GLOW = 1.8;
+const ROTOR_RATE = 24; // rad/s
+const ROTORS = [0, 1, 2, 3].map((i) => `Rotor${i}`);
 
 /**
- * The same craft as in /projects, escorting the reader down the page. It holds
+ * A courier drone escorting the reader down the page. It holds
  * a slot in camera space, lags behind camera moves and banks into them.
  */
-const HeroShip = ({
+const Drone = ({
   mouse,
   flight,
 }: {
   mouse: RefObject<NormalizedMouse>;
   flight: RefObject<Flight>;
 }) => {
-  const gltf = useLoader(GLTFLoader, SHIP_HD_URL);
+  const gltf = useLoader(GLTFLoader, DRONE_URL);
   const environment = useStudioEnvironment();
-  const { root, glow } = useMemo(() => {
+  const { root, glow, rotors } = useMemo(() => {
     const root = gltf.scene.clone(true);
     let glow: THREE.MeshStandardMaterial | null = null;
     root.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
       const material = object.material as THREE.MeshStandardMaterial;
-      // The ship is the only user of this file, so its cached materials can be edited in place.
+      // The drone is the only user of this file, so its cached materials can be edited in place.
       material.envMap = environment;
       material.envMapIntensity = REFLECTIONS;
       if (material.name === "EngineGlow") {
@@ -48,9 +53,10 @@ const HeroShip = ({
         object.material = glow;
       }
     });
-    return { root, glow: glow as THREE.MeshStandardMaterial | null };
+    const rotors = ROTORS.map((name) => root.getObjectByName(name));
+    return { root, rotors, glow: glow as THREE.MeshStandardMaterial | null };
   }, [gltf, environment]);
-  const baseGlow = useMemo(() => glow?.emissiveIntensity ?? 1, [glow]);
+  const baseGlow = useMemo(() => (glow?.emissiveIntensity ?? 1) * GLOW, [glow]);
   useEffect(() => () => glow?.dispose(), [glow]);
   const camera = useThree((state) => state.camera);
 
@@ -67,14 +73,14 @@ const HeroShip = ({
 
   useFrame(({ clock }, delta) => {
     const group = groupRef.current;
-    const offset = flight.current?.ship;
+    const offset = flight.current?.drone;
     if (!group || !offset || delta === 0) return;
     const m = motion.current;
     const t = clock.elapsedTime;
 
     m.slot.copy(offset);
     m.slot.y += Math.sin(t * 1.6) * 0.12;
-    // On a warp the ship pulls to the centre line and shoots on ahead.
+    // On a warp the drone pulls to the centre line and shoots on ahead.
     const w = warpProgress();
     const surge = w * w;
     m.slot.x *= 1 - surge;
@@ -104,7 +110,11 @@ const HeroShip = ({
 
     group.quaternion.copy(camera.quaternion);
     group.rotateY(BASE_YAW + (mouse.current?.x ?? 0) * MOUSE_YAW);
-    group.rotateX((mouse.current?.y ?? 0) * 0.15);
+    group.rotateX(BASE_PITCH + (mouse.current?.y ?? 0) * 0.15);
+    // Neighbouring rotors turn opposite ways, like a real quadcopter.
+    rotors.forEach((rotor, i) =>
+      rotor?.rotateY(delta * ROTOR_RATE * (i === 0 || i === 3 ? 1 : -1)),
+    );
     if (bankRef.current) bankRef.current.rotation.z = m.bank;
     if (glow) {
       glow.emissiveIntensity =
@@ -114,12 +124,12 @@ const HeroShip = ({
 
   return (
     <group ref={groupRef}>
-      <group ref={bankRef} scale={SHIP_SCALE}>
+      <group ref={bankRef} scale={SCALE}>
         <primitive object={root} />
       </group>
       <pointLight
-        position={[0, 1.2, 0.8]}
-        color={BRAND_LIGHT}
+        position={[0, -0.8, 0.8]}
+        color={SIGNAL}
         intensity={12}
         distance={6}
         decay={2}
@@ -128,4 +138,4 @@ const HeroShip = ({
   );
 };
 
-export default HeroShip;
+export default Drone;

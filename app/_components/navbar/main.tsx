@@ -107,9 +107,12 @@ const Navbar = () => {
         <div className="relative z-50 flex items-center justify-between px-6 py-4">
           <Link
             href="/"
-            className="font-mono text-lg text-foreground"
+            className="glitch font-mono text-lg text-foreground"
             aria-label="Home"
           >
+            <span aria-hidden="true" className="text-signal">
+              ~/
+            </span>
             aprilio.dev
           </Link>
 
@@ -137,7 +140,7 @@ const Navbar = () => {
             </a>
             <Link
               href="/contact"
-              className="bg-primary text-primary-foreground rounded-full px-4 py-1.5 text-sm transition-colors hover:bg-primary/90"
+              className="cut bg-primary text-primary-foreground font-medium px-4 py-1.5 text-sm transition-colors hover:bg-primary/90"
               aria-label="Contact page"
             >
               Contact
