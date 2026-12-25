@@ -8,15 +8,33 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { PX_PER_UNIT } from "./config";
-import { createSoftDotTexture } from "./environment";
 import type { Sim } from "./sim";
+
+/** Soft white disc; tinted per use through the material colour. */
+function createSoftDotTexture(): THREE.Texture {
+  const size = 64;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const half = size / 2;
+    const gradient = ctx.createRadialGradient(half, half, 0, half, half, half);
+    gradient.addColorStop(0, "rgba(255,255,255,1)");
+    gradient.addColorStop(0.35, "rgba(255,255,255,0.55)");
+    gradient.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, size, size);
+  }
+  return new THREE.CanvasTexture(canvas);
+}
 
 const BURST_COUNT = 64;
 const BURST_LIFE = 0.8; // seconds
 const BURST_DRAG = 2.5; // per second
 
 /**
- * Discovery burst: a puff of accent-coloured sparks at the station, restarted
+ * Discovery burst: a puff of accent-coloured sparks at the building, restarted
  * whenever the rig bumps `sim.burst.serial`. Runs on the hitstop-scaled dt, so
  * it hangs at its origin for the beat of the impact.
  */
@@ -99,8 +117,7 @@ export const Burst = ({ sim }: { sim: Sim }) => {
 /**
  * Bloom over the whole scene. Takes over rendering (priority 1), so R3F stops
  * drawing on its own. Only HDR values above the threshold glow — emissive
- * strengths from the Blender export, the sun and the sparks — while lit hull
- * stays crisp.
+ * strengths from the Sculta export and the sparks — while lit walls stay crisp.
  */
 export const Bloom = () => {
   const { gl, scene, camera, size } = useThree();

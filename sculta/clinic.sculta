@@ -1,0 +1,29 @@
+# District: CMC, a clinic for client health: vitals on the roof, usage bars beside it.
+# District units are world units: plot 3.3 wide, front -Y (glTF +Z), under 3.3 tall
+# so the drone clears it. "Accent" and "AccentFill" take the project colour in buildings.tsx.
+# Node and material names are read by app/_components/projects/world3d/config.ts.
+
+def dark(m) = m | mat("DarkMetal", color=(0.16,0.18,0.26), metallic=0.5, roughness=0.5)
+def panel(m) = m | mat("Panel", color=(0.34,0.37,0.5), metallic=0.4, roughness=0.55)
+def accent(m) = m | mat("Accent", color=(0.05,0.05,0.05), emissive=(1.0,1.0,1.0))
+def lit(m) = m | mat("Windows", color=(0.02,0.08,0.1), emissive=(0.0,0.55,0.65))
+
+Plot = dark(box(3.3,3.3,0.1,at=(0,0,0.05)) | bevel(vertical,0.25))
+PlotEdge = accent(box(2.6,0.05,0.04,at=[(0,-1.6,0.11),(0,1.6,0.11)]))
+
+def fill(m) = m | mat("AccentFill", color=(0.1,0.1,0.1), emissive=(1.0,1.0,1.0))
+Ward = panel(box(1.7,1.9,0.7,at=(-0.55,0.35,0.45)) | bevel(vertical,0.15))
+Entrance = dark(box(0.9,0.5,0.4,at=(-0.55,-0.8,0.3)) | bevel(vertical,0.08))
+EntranceLight = accent(box(0.7,0.05,0.05,at=(-0.55,-1.06,0.46)))
+WindowsRow = lit(box(0.18,0.05,0.2) | array(5,(0.3,0,0)) | move(-1.15,-0.61,0.55))
+# A heartbeat trace: legible from the drone, and nobody's protected emblem
+def seg(x0,y0,x1,y1) = box(sqrt((x1-x0)*(x1-x0)+(y1-y0)*(y1-y0))+0.06,0.08,0.08) | rot(0,0,atan2(y1-y0,x1-x0)*180/pi) | move((x0+x1)/2,(y0+y1)/2,0)
+_trace = union([seg(-0.7,0,-0.35,0), seg(-0.35,0,-0.18,0.5), seg(-0.18,0.5,0.08,-0.5), seg(0.08,-0.5,0.25,0), seg(0.25,0,0.7,0)])
+Trace = mat(_trace | move(-0.55,0.4,0.87), "HeartPulse", color=(0.05,0.05,0.05), emissive=(1.0,1.0,1.0))
+RoofEdge = accent(box(1.4,0.04,0.04,at=[(-0.55,1.2,0.82),(-0.55,-0.5,0.82)]))
+ChartBase = dark(box(0.8,2.6,0.16,at=(1.0,0.05,0.16)))
+Bar0 = fill(box(0.5,0.24,0.35,at=(1.0,-1.0,0.415))) | pivot((1.0,-1.0,0.24))
+Bar1 = fill(box(0.5,0.24,0.6,at=(1.0,-0.5,0.54))) | pivot((1.0,-0.5,0.24))
+Bar2 = fill(box(0.5,0.24,0.5,at=(1.0,0.0,0.49))) | pivot((1.0,0.0,0.24))
+Bar3 = fill(box(0.5,0.24,0.85,at=(1.0,0.5,0.665))) | pivot((1.0,0.5,0.24))
+Bar4 = fill(box(0.5,0.24,1.1,at=(1.0,1.0,0.79))) | pivot((1.0,1.0,0.24))

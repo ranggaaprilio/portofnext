@@ -1,6 +1,6 @@
 /**
  * Single source of truth for the /projects page.
- * Both the SSR grid and the PixiJS arcade world read from PROJECTS — never
+ * Both the SSR grid and the 3D district read from PROJECTS — never
  * duplicate project copy in a component.
  *
  * Keep this module free of `pixi.js` imports: it is part of the shared client
@@ -26,7 +26,10 @@ export type ProjectLinks = {
   repo?: string;
 };
 
-/** World-space pixels, origin at the world centre, y pointing down. */
+/**
+ * World-space pixels, origin at the world centre, y pointing down. Projects
+ * stand on city-block centres: x a multiple of 160, y an odd multiple of 80.
+ */
 export type WorldPosition = { x: number; y: number };
 
 /**
@@ -84,23 +87,23 @@ export const WORLD = {
   avatarRadius: 16,
 } as const;
 
-const BRAND_ACCENT = "#7c5cf0";
+/** `--brand` as hex; it drives the canvas as well as CSS. */
+const BRAND_ACCENT = "#ffef0a";
 
 export const PROJECTS: readonly Project[] = [
   {
     id: "aprilio-dev",
     title: "aprilio.dev",
     tagline:
-      "This site — dark-first portfolio with a WebGL hero and a 2D arcade project world.",
+      "This site — a cyberpunk portfolio with a 3D city to scroll through and a district of projects to fly over.",
     description:
-      "A personal site built as a playground for interaction work rather than a template fill-in. The hero runs a 2500-point three.js particle field that only mounts on capable pointer devices, and this projects page is a PixiJS arcade world layered over a plain HTML list so nothing is hidden behind the game. Everything degrades on touch and with reduced motion.",
+      "A personal site built as a playground for interaction work rather than a template fill-in. The home page flies a three.js camera through a neon city as you scroll, and this projects page is a small 3D district layered over a plain HTML list, so nothing is hidden behind the game. Everything degrades without WebGL and with reduced motion.",
     tech: [
       "Next.js 14",
       "TypeScript",
       "Tailwind CSS",
       "Framer Motion",
       "three.js / R3F",
-      "PixiJS",
     ],
     role: "Designer & Developer",
     year: "2024 — Present",
@@ -111,7 +114,7 @@ export const PROJECTS: readonly Project[] = [
     },
     accent: BRAND_ACCENT,
     icon: "site",
-    world: { x: -520, y: -260 },
+    world: { x: -480, y: -240 },
   },
   {
     id: "offline-devtools",
@@ -130,7 +133,7 @@ export const PROJECTS: readonly Project[] = [
     },
     accent: "#41b883",
     icon: "tools",
-    world: { x: 480, y: -180 },
+    world: { x: 480, y: -240 },
     gallery: [
       {
         src: "/projects/devtools/all-tools.jpg",
@@ -171,7 +174,7 @@ export const PROJECTS: readonly Project[] = [
     },
     accent: "#e8402c",
     icon: "data",
-    world: { x: -620, y: 420 },
+    world: { x: -640, y: 400 },
     gallery: [
       {
         src: "/projects/leadmanager/dashboard.jpg",
@@ -241,7 +244,7 @@ export const PROJECTS: readonly Project[] = [
     },
     accent: "#2f81c4",
     icon: "api",
-    world: { x: -120, y: 300 },
+    world: { x: -160, y: 240 },
     gallery: [
       {
         src: "/projects/bid-ocean/dashboard.jpg",
@@ -293,7 +296,7 @@ export const PROJECTS: readonly Project[] = [
     },
     accent: "#3d63dd",
     icon: "api",
-    world: { x: 340, y: 460 },
+    world: { x: 320, y: 400 },
     gallery: [
       {
         src: "/projects/silancar/fleet-map.jpg",
@@ -350,7 +353,7 @@ export const PROJECTS: readonly Project[] = [
     },
     accent: "#d9a441",
     icon: "api",
-    world: { x: 760, y: 240 },
+    world: { x: 800, y: 240 },
     gallery: [
       {
         src: "/projects/keyles/landing.jpg",
@@ -403,7 +406,7 @@ export const PROJECTS: readonly Project[] = [
     links: {},
     accent: "#4f5bd5",
     icon: "tools",
-    world: { x: 60, y: -440 },
+    world: { x: 0, y: -400 },
     gallery: [
       {
         src: "/projects/sirius/dashboard.jpg",
@@ -446,7 +449,7 @@ export const PROJECTS: readonly Project[] = [
     links: {},
     accent: "#d94f3d",
     icon: "data",
-    world: { x: -880, y: 60 },
+    world: { x: -960, y: 80 },
     gallery: [
       {
         src: "/projects/cmc/dashboard.jpg",

@@ -116,7 +116,7 @@ const Projects = () => {
     );
   }, []);
 
-  // Written to from the Pixi ticker: the overlays move themselves, so a frame
+  // Written to from the frame loop: the overlays move themselves, so a frame
   // costs two style writes instead of a React render.
   const handleFrame = useCallback(
     (
@@ -169,15 +169,18 @@ const Projects = () => {
           }}
         />
 
-        <SectionHeading eyebrow="04 — Projects" title="Things I have built" />
+        <SectionHeading
+          eyebrow="04 // deployments"
+          title="Things I have built"
+        />
 
         <motion.p
           variants={revealVariants}
           className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg"
         >
           {effectiveMode === "game"
-            ? "Walk the world below to find each project, or read the plain list underneath it — both show exactly the same thing. The game is a desktop extra; nothing lives only inside it."
-            : "Every project is listed below. On a desktop browser with motion enabled, this page also becomes a small world you can walk around to find them."}
+            ? "Fly the drone through the district below — every project has its own building — or read the plain list underneath. Both show exactly the same thing; nothing lives only inside the game."
+            : "Every project is listed below. On a desktop browser with motion enabled, this page also becomes a small neon city you can fly a drone through."}
         </motion.p>
 
         <a
@@ -197,7 +200,7 @@ const Projects = () => {
         >
           {capable ? (
             <div
-              className="inline-flex rounded-full border border-border p-1"
+              className="inline-flex border border-border bg-card/85 p-1"
               // biome-ignore lint/a11y/useSemanticElements: <fieldset> brings form semantics and default styling this two-button toggle does not want
               role="group"
               aria-label="Project view"
@@ -208,7 +211,7 @@ const Projects = () => {
                   type="button"
                   onClick={() => changeMode(option)}
                   aria-pressed={mode === option}
-                  className={`rounded-full px-4 py-1.5 font-mono text-[0.65rem] uppercase tracking-[0.2em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                  className={`px-4 py-1.5 font-mono text-[0.65rem] uppercase tracking-[0.2em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                     mode === option
                       ? "bg-brand text-brand-foreground"
                       : "text-muted-foreground hover:text-foreground"

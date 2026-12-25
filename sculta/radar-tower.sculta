@@ -1,0 +1,26 @@
+# District: LeadManager, a radar tower sweeping for projects.
+# District units are world units: plot 3.3 wide, front -Y (glTF +Z), under 3.3 tall
+# so the drone clears it. "Accent" and "AccentFill" take the project colour in buildings.tsx.
+# Node and material names are read by app/_components/projects/world3d/config.ts.
+
+def dark(m) = m | mat("DarkMetal", color=(0.16,0.18,0.26), metallic=0.5, roughness=0.5)
+def panel(m) = m | mat("Panel", color=(0.34,0.37,0.5), metallic=0.4, roughness=0.55)
+def accent(m) = m | mat("Accent", color=(0.05,0.05,0.05), emissive=(1.0,1.0,1.0))
+def lit(m) = m | mat("Windows", color=(0.02,0.08,0.1), emissive=(0.0,0.55,0.65))
+
+Plot = dark(box(3.3,3.3,0.1,at=(0,0,0.05)) | bevel(vertical,0.25))
+PlotEdge = accent(box(2.6,0.05,0.04,at=[(0,-1.6,0.11),(0,1.6,0.11)]))
+
+Base = panel(cyl(1.25,0.6,8,at=(0,0,0.4)))
+Shaft = dark(cone(0.75,0.5,1.4,8,at=(0,0,1.4)))
+Deck = panel(cyl(0.95,0.22,16,at=(0,0,2.1)))
+DeckLight = accent(torus(0.96,0.035,segs=32,rings=6,at=(0,0,2.1)))
+BaseLight = accent(torus(1.05,0.03,segs=8,rings=6,at=(0,0,0.71)))
+_win = box(0.24,0.05,0.16) | move(0,1.15,0)
+Windows = lit(_win | radial(8,axis=z) | rot(0,0,22.5) | move(0,0,0.42))
+Annex = dark(box(0.7,0.7,0.5,at=[(1.1,-1.1,0.35),(-1.1,-1.1,0.35)]) | bevel(vertical,0.08))
+AnnexTop = accent(box(0.4,0.05,0.03,at=[(1.1,-1.1,0.61),(-1.1,-1.1,0.61)]))
+_dish = cone(0.12,0.8,0.3,24) | shell(0.05,open_top=true) | rot(62,0,0)
+RadarHead = panel(union([_dish | move(0,-0.12,2.75), cyl(0.12,0.5,10,at=(0,0,2.4))])) | pivot((0,0,2.4))
+RadarFeed = accent(sphere(0.09,10,at=(0,-0.42,2.92))) | pivot((0,0,2.4))
+Beacon = mat(sphere(0.08,8,at=[(0.8,0.4,2.28),(-0.8,0.4,2.28)]), "RadarLight", color=(0.12,0.01,0.06), emissive=(1.0,0.12,0.6))

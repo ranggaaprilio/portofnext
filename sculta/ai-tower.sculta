@@ -1,0 +1,27 @@
+# District: Sirius, a tower holding the AI core seen on the landing page.
+# District units are world units: plot 3.3 wide, front -Y (glTF +Z), under 3.3 tall
+# so the drone clears it. "Accent" and "AccentFill" take the project colour in buildings.tsx.
+# Node and material names are read by app/_components/projects/world3d/config.ts.
+
+def dark(m) = m | mat("DarkMetal", color=(0.16,0.18,0.26), metallic=0.5, roughness=0.5)
+def panel(m) = m | mat("Panel", color=(0.34,0.37,0.5), metallic=0.4, roughness=0.55)
+def accent(m) = m | mat("Accent", color=(0.05,0.05,0.05), emissive=(1.0,1.0,1.0))
+def lit(m) = m | mat("Windows", color=(0.02,0.08,0.1), emissive=(0.0,0.55,0.65))
+
+Plot = dark(box(3.3,3.3,0.1,at=(0,0,0.05)) | bevel(vertical,0.25))
+PlotEdge = accent(box(2.6,0.05,0.04,at=[(0,-1.6,0.11),(0,1.6,0.11)]))
+
+Base = panel(cyl(1.3,0.5,6,at=(0,0,0.35)))
+Shaft = dark(cyl(0.85,0.8,6,at=(0,0,1.0)))
+Vents = lit(box(0.4,0.05,0.09) | array(3,(0,0,0.2)) | move(0,-0.74,-0.2) | radial(6,axis=z) | rot(0,0,30) | move(0,0,1.0))
+Cradle = panel(cone(0.85,0.55,0.2,6,at=(0,0,1.5)))
+_strut = box(0.07,0.07,1.3) | move(0.72,0,0)
+Cage = dark(_strut | radial(6,axis=z) | move(0,0,2.15)) | pivot((0,0,2.15))
+# Open in the middle: the drone looks straight down at the core
+CapTop = panel(pipe(0.82,0.58,0.12,segs=6) | move(0,0,2.85))
+CapLight = accent(torus(0.7,0.035,segs=6,rings=6,at=(0,0,2.93)))
+Core = mat(icosphere(0.5,1) | flat() | move(0,0,2.15), "CoreGlow", color=(0.12,0.1,0.0), emissive=(1.0,0.86,0.04)) | pivot((0,0,2.15))
+Ring = accent(torus(1.3,0.03,segs=48,rings=6,at=(0,0,2.1)))
+_agent = box(0.22,0.22,0.22) | move(1.3,0,0)
+AgentRing = mat(_agent | radial(6,axis=z) | move(0,0,2.1), "AgentLight", color=(0.12,0.01,0.06), emissive=(1.0,0.12,0.6)) | pivot((0,0,2.1))
+Conduits = dark(box(0.16,0.9,0.16) | move(0,1.15,0) | radial(3,axis=z) | move(0,0,0.18))

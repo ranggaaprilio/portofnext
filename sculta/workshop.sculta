@@ -1,0 +1,29 @@
+# District: Devtools, a workshop hall with a working crane.
+# District units are world units: plot 3.3 wide, front -Y (glTF +Z), under 3.3 tall
+# so the drone clears it. "Accent" and "AccentFill" take the project colour in buildings.tsx.
+# Node and material names are read by app/_components/projects/world3d/config.ts.
+
+def dark(m) = m | mat("DarkMetal", color=(0.16,0.18,0.26), metallic=0.5, roughness=0.5)
+def panel(m) = m | mat("Panel", color=(0.34,0.37,0.5), metallic=0.4, roughness=0.55)
+def accent(m) = m | mat("Accent", color=(0.05,0.05,0.05), emissive=(1.0,1.0,1.0))
+def lit(m) = m | mat("Windows", color=(0.02,0.08,0.1), emissive=(0.0,0.55,0.65))
+
+Plot = dark(box(3.3,3.3,0.1,at=(0,0,0.05)) | bevel(vertical,0.25))
+PlotEdge = accent(box(2.6,0.05,0.04,at=[(0,-1.6,0.11),(0,1.6,0.11)]))
+
+Hall = panel(box(2.3,1.7,0.9,at=(-0.2,0.35,0.55)))
+_tooth = extrude2d([(0,0),(0.56,0),(0.56,0.42)],0,1.7) | rot(90,0,0)
+Sawtooth = dark(_tooth | array(4,(0.575,0,0)) | move(-1.35,1.2,1.0))
+Skylights = accent(box(0.03,1.5,0.26) | array(4,(0.575,0,0)) | move(-0.775,0.35,1.2))
+Door = lit(box(0.9,0.05,0.6,at=(-0.55,-0.51,0.4)))
+DoorFrame = dark(box(1.1,0.08,0.08,at=(-0.55,-0.53,0.76)))
+_wrench = union([box(0.12,0.05,0.42), pipe(0.17,0.09,0.05) | rot(90,0,0) | move(0,0,0.28)])
+Sign = accent(_wrench | rot(0,35,0) | move(0.45,-0.54,0.5))
+Crates = dark(box(0.36,0.36,0.36,at=[(-1.2,-1.1,0.28),(-0.8,-1.15,0.28),(-1.0,-1.1,0.64)]))
+CrateBands = accent(box(0.38,0.38,0.05,at=[(-1.2,-1.1,0.28),(-0.8,-1.15,0.28)]))
+Mast = panel(box(0.2,0.2,2.3,at=(1.15,-0.85,1.25)))
+_jib = union([box(2.0,0.14,0.14,at=(-0.6,0,0)), box(0.34,0.3,0.3,at=(0.45,0,-0.05))])
+Crane = panel(_jib | move(1.15,-0.85,2.5)) | pivot((1.15,-0.85,2.5))
+_hook = union([box(0.03,0.03,0.7,at=(-1.35,0,-0.4)), box(0.2,0.2,0.16,at=(-1.35,0,-0.8))])
+CraneHook = accent(_hook | move(1.15,-0.85,2.5)) | pivot((1.15,-0.85,2.5))
+Lamp = mat(box(0.12,0.12,0.1,at=(1.15,-0.85,2.65)), "Floodlight", color=(0.12,0.1,0.0), emissive=(1.0,0.86,0.04))

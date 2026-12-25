@@ -30,6 +30,9 @@ import {
   SPEED_ZOOM,
   ZOOM_LAG,
 } from "@/app/_components/projects/world/tuning";
+import { DRONE_URL } from "@/app/_components/three/landing-models";
+import { BACKGROUND } from "@/app/_components/three/palette";
+import Rain from "@/app/_components/three/rain";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import {
   type MutableRefObject,
@@ -43,35 +46,25 @@ import {
 } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { Buildings } from "./buildings";
 import {
-  ASTEROIDS_URL,
   BOOST_FOV,
+  BUILDING_MODELS,
   CAMERA_FOV,
   CAMERA_PITCH,
+  DRONE_ALTITUDE,
+  DRONE_PARALLAX,
   PX_PER_UNIT,
-  SHIP_ALTITUDE,
-  SHIP_PARALLAX,
-  SHIP_URL,
-  STATION_MODELS,
   modelFor,
 } from "./config";
+import { Drone } from "./drone";
 import { Bloom, Burst } from "./effects";
-import {
-  AsteroidBelt,
-  Bounds,
-  Lights,
-  Nebula,
-  Starfield,
-  Sun,
-} from "./environment";
-import { Ship } from "./ship";
+import { Bounds, CityBlocks, Lights, Streets, Traffic } from "./environment";
 import { type Input, type Sim, createSim } from "./sim";
-import { Stations } from "./stations";
 
 useLoader.preload(GLTFLoader, [
-  SHIP_URL,
-  ASTEROIDS_URL,
-  ...Object.values(STATION_MODELS).map((model) => model.url),
+  DRONE_URL,
+  ...Object.values(BUILDING_MODELS).map((model) => model.url),
 ]);
 
 const SCROLL_KEYS = new Set([
@@ -92,11 +85,11 @@ const normalizeKey = (key: string) =>
 const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
 
-/** Same reveal curve as the Pixi world: arrives with near-zero slope. */
+/** Arrives with near-zero slope. */
 const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
 
-/** The camera aims a little above the stations, between them and the ship. */
-const LOOK_HEIGHT = SHIP_ALTITUDE * 0.6;
+/** The camera aims a little above the streets, between them and the drone. */
+const LOOK_HEIGHT = DRONE_ALTITUDE * 0.6;
 
 type Callbacks = {
   onProximity: (id: string | null) => void;
@@ -119,8 +112,7 @@ type RigProps = {
 };
 
 /**
- * Input, physics, proximity and the camera — a straight port of the Pixi
- * ticker, still in world pixels and on the same tuning constants. Runs at
+ * Input, physics, proximity and the camera, all in world pixels. Runs at
  * priority -1, so every other frame callback reads this frame's `sim`.
  */
 const Rig = ({ projects, sim, input, callbacksRef }: RigProps) => {
@@ -239,7 +231,7 @@ const Rig = ({ projects, sim, input, callbacksRef }: RigProps) => {
       callbacksRef.current.onDiscover(nearest.id);
     }
 
-    // Camera: lead the ship, ease the zoom with speed, intro fly-in.
+    // Camera: lead the drone, ease the zoom with speed, intro fly-in.
     const follow = 1 - Math.exp(-CAMERA_LAG * dt);
     const leadX = clamp(
       velocity.x * LOOK_AHEAD,
@@ -326,7 +318,7 @@ const Rig = ({ projects, sim, input, callbacksRef }: RigProps) => {
     perspective.lookAt(targetX, LOOK_HEIGHT, targetZ);
     perspective.updateMatrixWorld();
 
-    // The preview card anchors above the nearest station, else above the ship.
+    // The preview card anchors above the nearest building, else above the drone.
     if (nearest) {
       focus.set(
         nearest.world.x / PX_PER_UNIT,
@@ -336,8 +328,8 @@ const Rig = ({ projects, sim, input, callbacksRef }: RigProps) => {
     } else {
       focus.set(
         player.x / PX_PER_UNIT,
-        SHIP_ALTITUDE,
-        player.y / PX_PER_UNIT + SHIP_PARALLAX,
+        DRONE_ALTITUDE,
+        player.y / PX_PER_UNIT + DRONE_PARALLAX,
       );
     }
     focus.project(perspective);
@@ -367,8 +359,7 @@ const releaseInput = (input: Input) => {
 };
 
 /**
- * The 3D project world. A drop-in for the Pixi `ProjectWorld`: same props,
- * same callbacks, same controls. Only reachable through the dynamic import in
+ * The project district: one building per project, seen from a drone. Only reachable through the dynamic import in
  * lazy-project-world.tsx, so three.js never lands in the shared chunk.
  */
 const ProjectWorld3D = ({
@@ -531,8 +522,8 @@ const ProjectWorld3D = ({
       // biome-ignore lint/a11y/noNoninteractiveTabindex: the game surface must be focusable so key events reach the frame loop instead of scrolling the page
       tabIndex={0}
       role="application"
-      aria-label="Interactive project world. Use the arrow keys or W A S D to fly, press E to open the nearest project, hold Shift or Space to boost. Every project is also listed below this game."
-      className="relative h-[min(78vh,760px)] w-full overflow-hidden rounded-xl border border-border bg-[#050505] outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      aria-label="Interactive project district. Use the arrow keys or W A S D to fly, press E to open the nearest project, hold Shift or Space to boost. Every project is also listed below this game."
+      className="relative h-[min(78vh,760px)] w-full overflow-hidden rounded-xl border border-border bg-background outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       {fontsReady ? (
         <Canvas
@@ -550,7 +541,8 @@ const ProjectWorld3D = ({
             gl.toneMapping = THREE.NeutralToneMapping;
           }}
         >
-          <color attach="background" args={["#050505"]} />
+          <color attach="background" args={[BACKGROUND]} />
+          <fog attach="fog" args={[BACKGROUND, 34, 95]} />
           <Suspense fallback={null}>
             <Rig
               projects={projects}
@@ -559,13 +551,13 @@ const ProjectWorld3D = ({
               callbacksRef={callbacksRef}
             />
             <Lights />
-            <Starfield />
-            <Nebula />
-            <Sun />
+            <Streets />
+            <CityBlocks projects={projects} />
+            <Traffic />
             <Bounds />
-            <AsteroidBelt projects={projects} />
-            <Stations projects={projects} sim={sim} onActivate={activate} />
-            <Ship sim={sim} />
+            <Buildings projects={projects} sim={sim} onActivate={activate} />
+            <Drone sim={sim} />
+            <Rain density={0.6} />
             <Burst sim={sim} />
             <Bloom />
           </Suspense>

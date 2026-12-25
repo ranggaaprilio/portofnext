@@ -6,13 +6,13 @@ import { AnimatePresence, motion } from "framer-motion";
 import { forwardRef, useImperativeHandle, useRef } from "react";
 
 /**
- * The card that floats beside the station you are standing next to. It is
+ * The card that floats above the building you are flying over. It is
  * purely a preview — `aria-hidden`, never focusable — because it moves with the
  * camera, and a moving focus target is a keyboard trap in slow motion. The HUD
  * button underneath is the real, stable control.
  *
- * Its position is written straight to the wrapper's transform from the Pixi
- * ticker; React only decides *which* project is showing.
+ * Its position is written straight to the wrapper's transform from the
+ * frame loop; React only decides *which* project is showing.
  */
 
 export type PreviewCardHandle = {
@@ -51,7 +51,7 @@ const WorldPreviewCard = forwardRef<PreviewCardHandle, PreviewCardProps>(
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 4, scale: 0.98 }}
                 transition={{ duration: 0.24, ease: expoOut }}
-                className="w-56 rounded-xl border border-border bg-card/90 p-4 backdrop-blur"
+                className="w-56 border border-border bg-card/95 p-4"
                 style={{ borderColor: `${project.accent}55` }}
               >
                 <p className="font-mono text-[0.6rem] uppercase tracking-[0.25em] text-muted-foreground">
@@ -70,7 +70,7 @@ const WorldPreviewCard = forwardRef<PreviewCardHandle, PreviewCardProps>(
                     {project.tech.slice(0, 3).map((tech) => (
                       <span
                         key={tech}
-                        className="rounded-full border border-border px-2 py-0.5 font-mono text-[0.55rem] uppercase tracking-[0.15em] text-muted-foreground"
+                        className="border border-border px-2 py-0.5 font-mono text-[0.55rem] uppercase tracking-[0.15em] text-muted-foreground"
                       >
                         {tech}
                       </span>

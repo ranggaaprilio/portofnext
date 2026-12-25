@@ -1,177 +1,323 @@
 "use client";
 
 import { type Project, WORLD } from "@/app/_components/projects/data";
-import { NEBULA_TINTS } from "@/app/_components/projects/world/tuning";
-import { useFrame, useLoader } from "@react-three/fiber";
+import {
+  buildingGeometry,
+  createRandom,
+  createWindowTexture,
+} from "@/app/_components/three/buildings";
+import { BRAND, GLITCH, SIGNAL } from "@/app/_components/three/palette";
+import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { ASTEROIDS_URL, PX_PER_UNIT } from "./config";
+import { PX_PER_UNIT } from "./config";
 
-const STAR_COUNT = 1400;
-const BELT_COUNT = 72;
-/** Rocks keep this far (world px) from stations and from the spawn point. */
-const BELT_CLEARANCE = 210;
-const SUN_POSITION: [number, number, number] = [-120, -70, -110];
+/** One city block, in world units. Projects in `data.ts` stand on block centres. */
+const CELL = (WORLD.gridSize * 2) / PX_PER_UNIT;
+/** Built-up part of a block; the rest is street. */
+const PLOT = 3.3;
+/** Blocks drawn past the playable area, so its edge is never bare. */
+const MARGIN = 5;
+const COLUMNS = WORLD.width / PX_PER_UNIT / CELL;
+const ROWS = WORLD.height / PX_PER_UNIT / CELL;
+const GROUND_WIDTH = (COLUMNS + MARGIN * 2) * CELL;
+const GROUND_DEPTH = (ROWS + MARGIN * 2) * CELL;
 
-/** Deterministic, so the belt and the sky are the same on every visit. */
-const mulberry32 = (seed: number) => {
-  let a = seed;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-};
+/** Filler stays well under the drone, and lower still beside a project. */
+const FILLER_MAX = 2.3;
+const FILLER_NEAR_PROJECT = 0.95;
+/** World units per repeat of the window texture: small windows, distant city. */
+const WINDOW_TILE = 3;
 
-/** Soft white disc; tinted per use through the material colour. */
-export function createSoftDotTexture(): THREE.Texture {
-  const size = 64;
+const CAR_COUNT = 110;
+
+export const Lights = () => (
+  <>
+    <hemisphereLight args={["#a9bcff", "#1a1030", 1.1]} />
+    <directionalLight position={[-20, 40, 24]} intensity={2} color="#cfe6ff" />
+    <directionalLight position={[30, 14, -30]} intensity={1} color={GLITCH} />
+  </>
+);
+
+/** One block of street grid: pavement in the middle, half a road on every side. */
+function createStreetTexture(): THREE.CanvasTexture {
+  const size = 256;
+  const inset = ((CELL - PLOT) / 2 / CELL) * size;
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext("2d");
   if (ctx) {
-    const half = size / 2;
-    const gradient = ctx.createRadialGradient(half, half, 0, half, half, half);
-    gradient.addColorStop(0, "rgba(255,255,255,1)");
-    gradient.addColorStop(0.35, "rgba(255,255,255,0.55)");
-    gradient.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = gradient;
+    ctx.fillStyle = "hsl(230, 35%, 9%)";
     ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = "hsl(230, 26%, 15%)";
+    ctx.fillRect(inset, inset, size - inset * 2, size - inset * 2);
+    ctx.strokeStyle = "hsl(210, 45%, 30%)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(inset, inset, size - inset * 2, size - inset * 2);
+    // Lane dashes straddle the tile edge, so each neighbour draws half.
+    ctx.fillStyle = "hsl(200, 50%, 38%)";
+    for (let i = 0; i < 8; i++) {
+      const start = (i + 0.25) * (size / 8);
+      for (const edge of [0, size - 1]) {
+        ctx.fillRect(start, edge, size / 16, 1);
+        ctx.fillRect(edge, start, 1, size / 16);
+      }
+    }
   }
-  return new THREE.CanvasTexture(canvas);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(GROUND_WIDTH / CELL, GROUND_DEPTH / CELL);
+  texture.anisotropy = 8;
+  return texture;
 }
 
-export const Lights = () => (
-  <>
-    <hemisphereLight args={["#cfd8ff", "#1a1020", 0.7]} />
-    <directionalLight
-      position={[-30, 40, 24]}
-      intensity={2.4}
-      color="#fff1e0"
-    />
-    <directionalLight
-      position={[30, 12, -30]}
-      intensity={0.9}
-      color="#b9a6ff"
-    />
-  </>
-);
-
-/** Stars sit far below the flight plane, so they parallax against the camera. */
-export const Starfield = () => {
-  const { geometry, material } = useMemo(() => {
-    const random = mulberry32(7);
-    const positions = new Float32Array(STAR_COUNT * 3);
-    const colors = new Float32Array(STAR_COUNT * 3);
-    const tints = [
-      new THREE.Color("#ffffff"),
-      new THREE.Color("#c7d2ff"),
-      new THREE.Color("#b9a6ff"),
-    ];
-    for (let i = 0; i < STAR_COUNT; i++) {
-      positions[i * 3] = (random() - 0.5) * 190;
-      positions[i * 3 + 1] = -12 - random() * 45;
-      positions[i * 3 + 2] = (random() - 0.5) * 150;
-      const tint = tints[Math.floor(random() * tints.length)] ?? tints[0];
-      const brightness = 0.35 + random() * 0.65;
-      colors[i * 3] = tint.r * brightness;
-      colors[i * 3 + 1] = tint.g * brightness;
-      colors[i * 3 + 2] = tint.b * brightness;
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-    const material = new THREE.PointsMaterial({
-      size: 0.55,
-      map: createSoftDotTexture(),
-      vertexColors: true,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      toneMapped: false,
-    });
-    return { geometry, material };
-  }, []);
-
-  useEffect(
-    () => () => {
-      geometry.dispose();
-      material.map?.dispose();
-      material.dispose();
-    },
-    [geometry, material],
-  );
-
-  return <points geometry={geometry} material={material} />;
-};
-
-const CLOUDS: { position: [number, number, number]; size: number }[] = [
-  { position: [-28, -48, -18], size: 80 },
-  { position: [34, -52, 10], size: 90 },
-  { position: [4, -46, 34], size: 70 },
-];
-
-/** A few huge, faint colour washes deep below everything else. */
-export const Nebula = () => {
-  const texture = useMemo(createSoftDotTexture, []);
+export const Streets = () => {
+  const texture = useMemo(createStreetTexture, []);
   useEffect(() => () => texture.dispose(), [texture]);
 
   return (
+    <mesh rotation-x={-Math.PI / 2}>
+      <planeGeometry args={[GROUND_WIDTH, GROUND_DEPTH]} />
+      <meshStandardMaterial map={texture} roughness={0.6} metalness={0.2} />
+    </mesh>
+  );
+};
+
+/** Flat vertex colour over a whole geometry, so merged parts can differ. */
+function paint(geometry: THREE.BufferGeometry, color: THREE.Color) {
+  const { count } = geometry.getAttribute("position");
+  const colors = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) color.toArray(colors, i * 3);
+  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  return geometry;
+}
+
+/** Neon outline of a roof: four thin bars sharing one flat colour. */
+function roofTrim(
+  [x, z]: [number, number],
+  [width, depth]: [number, number],
+  y: number,
+  color: THREE.Color,
+): THREE.BufferGeometry[] {
+  const bar = 0.05;
+  const sides: [number, number, number, number][] = [
+    [x, z - depth / 2, width, bar],
+    [x, z + depth / 2, width, bar],
+    [x - width / 2, z, bar, depth],
+    [x + width / 2, z, bar, depth],
+  ];
+  return sides.map(([cx, cz, w, d]) => {
+    const geometry = new THREE.BoxGeometry(w, bar, d);
+    geometry.translate(cx, y, cz);
+    return paint(geometry, color);
+  });
+}
+
+/**
+ * The anonymous city between the projects. Every tower is merged into one mesh
+ * and every roof trim into another, so the whole skyline is two draw calls.
+ */
+export const CityBlocks = ({ projects }: { projects: readonly Project[] }) => {
+  const { towers, trims, material, windows } = useMemo(() => {
+    const random = createRandom(4077);
+    const wall = new THREE.Color("hsl(230, 26%, 22%)");
+    // Paler than the roof it stands on, or only its shadowed side would show.
+    const plant = new THREE.Color("hsl(225, 24%, 34%)");
+    const towers: THREE.BufferGeometry[] = [];
+    const trims: THREE.BufferGeometry[] = [];
+    const neon = [SIGNAL, GLITCH, BRAND, SIGNAL].map((value) =>
+      new THREE.Color(value).multiplyScalar(0.55),
+    );
+    const add = (
+      at: [number, number],
+      [width, height, depth]: [number, number, number],
+      color: THREE.Color,
+      base = 0,
+    ) =>
+      towers.push(
+        paint(
+          buildingGeometry(at, [width, height, depth], base, WINDOW_TILE),
+          color,
+        ),
+      );
+
+    for (let row = -MARGIN; row < ROWS + MARGIN; row++) {
+      for (let column = -MARGIN; column < COLUMNS + MARGIN; column++) {
+        const x = (column + 0.5 - COLUMNS / 2) * CELL;
+        const z = (row + 0.5 - ROWS / 2) * CELL;
+        // Blocks between here and the closest project; 0 is the project itself.
+        const steps = Math.min(
+          ...projects.map(({ world }) =>
+            Math.max(
+              Math.abs(world.x / PX_PER_UNIT - x),
+              Math.abs(world.y / PX_PER_UNIT - z),
+            ),
+          ),
+        );
+        if (steps < CELL / 2) continue;
+        const inside =
+          row >= 0 && row < ROWS && column >= 0 && column < COLUMNS;
+        // An open square now and then keeps the grid from reading as a carpet.
+        if (inside && random() < 0.1) continue;
+        const limit =
+          steps < CELL * 1.5
+            ? FILLER_NEAR_PROJECT
+            : inside
+              ? FILLER_MAX
+              : FILLER_MAX * 1.6;
+
+        // Each block is split in halves or quarters with an alley between.
+        const nx = random() < 0.6 ? 2 : 1;
+        const nz = random() < 0.6 ? 2 : 1;
+        const width = PLOT / nx - 0.2;
+        const depth = PLOT / nz - 0.2;
+        for (let i = 0; i < nx; i++) {
+          for (let j = 0; j < nz; j++) {
+            const cx = x + (i + 0.5 - nx / 2) * (PLOT / nx);
+            const cz = z + (j + 0.5 - nz / 2) * (PLOT / nz);
+            const height = limit * (0.35 + random() * 0.65);
+            add([cx, cz], [width, height, depth], wall);
+            // Plant rooms and stacked storeys: from above, the roof is the view.
+            const units = 1 + Math.floor(random() * 2);
+            for (let unit = 0; unit < units; unit++) {
+              add(
+                [
+                  cx + (random() - 0.5) * width * 0.5,
+                  cz + (random() - 0.5) * depth * 0.5,
+                ],
+                [
+                  width * (0.15 + random() * 0.25),
+                  0.08 + random() * 0.22,
+                  depth * (0.15 + random() * 0.25),
+                ],
+                plant,
+                height,
+              );
+            }
+            if (random() < 0.08) {
+              const color = neon[Math.floor(random() * neon.length)];
+              trims.push(...roofTrim([cx, cz], [width, depth], height, color));
+            }
+          }
+        }
+      }
+    }
+
+    const merged = {
+      towers: mergeGeometries(towers),
+      trims: mergeGeometries(trims),
+    };
+    for (const geometry of [...towers, ...trims]) geometry.dispose();
+    const windows = createWindowTexture();
+    const material = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.75,
+      metalness: 0.2,
+      emissive: "white",
+      emissiveMap: windows,
+      emissiveIntensity: 1.1,
+    });
+    return { ...merged, material, windows };
+  }, [projects]);
+
+  useEffect(
+    () => () => {
+      towers.dispose();
+      trims.dispose();
+      material.dispose();
+      windows.dispose();
+    },
+    [towers, trims, material, windows],
+  );
+
+  return (
     <>
-      {CLOUDS.map((cloud, i) => (
-        <mesh
-          key={cloud.position.join()}
-          position={cloud.position}
-          rotation-x={-Math.PI / 2}
-        >
-          <planeGeometry args={[cloud.size, cloud.size]} />
-          <meshBasicMaterial
-            map={texture}
-            color={NEBULA_TINTS[i % NEBULA_TINTS.length]}
-            transparent
-            opacity={0.16}
-            depthWrite={false}
-            blending={THREE.AdditiveBlending}
-            toneMapped={false}
-          />
-        </mesh>
-      ))}
+      <mesh geometry={towers} material={material} />
+      <mesh geometry={trims}>
+        <meshBasicMaterial vertexColors toneMapped={false} />
+      </mesh>
     </>
   );
 };
 
-/** Distant star, bright enough to bloom. Purely a landmark; lighting is separate. */
-export const Sun = () => {
-  const color = useMemo(() => new THREE.Color("#ffd9a0").multiplyScalar(4), []);
-  const halo = useMemo(createSoftDotTexture, []);
-  useEffect(() => () => halo.dispose(), [halo]);
+type Car = {
+  alongX: boolean;
+  /** Fixed coordinate of the lane, across the direction of travel. */
+  lane: number;
+  offset: number;
+  speed: number;
+};
+
+/** Light streaks on the streets: one colour each way, like head and tail lights. */
+export const Traffic = () => {
+  const meshRef = useRef<THREE.InstancedMesh>(null);
+
+  const cars = useMemo(() => {
+    const random = createRandom(88);
+    return Array.from({ length: CAR_COUNT }, (): Car => {
+      const alongX = random() < 0.5;
+      const direction = random() < 0.5 ? 1 : -1;
+      const lines = (alongX ? ROWS : COLUMNS) + 1;
+      const street = Math.floor(random() * lines) - (lines - 1) / 2;
+      return {
+        alongX,
+        lane: street * CELL + direction * 0.16,
+        offset: random(),
+        speed: direction * (1.2 + random() * 1.6),
+      };
+    });
+  }, []);
+
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+
+  useEffect(() => {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    const forward = new THREE.Color(SIGNAL).lerp(new THREE.Color("white"), 0.5);
+    const backward = new THREE.Color(GLITCH);
+    cars.forEach((car, i) =>
+      mesh.setColorAt(i, car.speed > 0 ? forward : backward),
+    );
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }, [cars]);
+
+  useFrame(({ clock }) => {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    cars.forEach((car, i) => {
+      const length = car.alongX ? GROUND_WIDTH : GROUND_DEPTH;
+      const travelled = car.offset * length + clock.elapsedTime * car.speed;
+      const along = THREE.MathUtils.euclideanModulo(travelled, length);
+      const position = along - length / 2;
+      dummy.position.set(
+        car.alongX ? position : car.lane,
+        0.06,
+        car.alongX ? car.lane : position,
+      );
+      dummy.rotation.y = car.alongX ? 0 : Math.PI / 2;
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+  });
 
   return (
-    <group position={SUN_POSITION}>
-      <mesh>
-        <icosahedronGeometry args={[6, 2]} />
-        <meshBasicMaterial color={color} toneMapped={false} />
-      </mesh>
-      <sprite scale={[40, 40, 1]}>
-        <spriteMaterial
-          map={halo}
-          color="#ffb070"
-          transparent
-          opacity={0.3}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-          toneMapped={false}
-        />
-      </sprite>
-    </group>
+    <instancedMesh
+      ref={meshRef}
+      args={[undefined, undefined, CAR_COUNT]}
+      frustumCulled={false}
+    >
+      <boxGeometry args={[0.42, 0.05, 0.08]} />
+      <meshBasicMaterial toneMapped={false} />
+    </instancedMesh>
   );
 };
 
-/** Faint outline of the surveyed sector, at the stations' plane. */
+/** Outline of the playable district, just above the streets. */
 export const Bounds = () => {
   const points = useMemo(() => {
     const x = WORLD.width / 2 / PX_PER_UNIT;
@@ -180,135 +326,11 @@ export const Bounds = () => {
   }, []);
 
   return (
-    <lineLoop>
+    <lineLoop position-y={0.05}>
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[points, 3]} />
       </bufferGeometry>
-      <lineBasicMaterial color="#ffffff" transparent opacity={0.08} />
+      <lineBasicMaterial color={SIGNAL} transparent opacity={0.5} />
     </lineLoop>
-  );
-};
-
-type Rock = {
-  x: number;
-  y: number;
-  z: number;
-  scale: number;
-  spin: THREE.Euler;
-  rate: number;
-};
-
-/**
- * Loose rocks scattered between the stations: four shapes, each drawn as one
- * InstancedMesh. The rocks tumble slowly; the matrices are rewritten per frame,
- * which at ~70 instances is far cheaper than it sounds.
- */
-export const AsteroidBelt = ({
-  projects,
-}: { projects: readonly Project[] }) => {
-  const gltf = useLoader(GLTFLoader, ASTEROIDS_URL);
-  const meshRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
-
-  const shapes = useMemo(() => {
-    const result: {
-      geometry: THREE.BufferGeometry;
-      materials: THREE.Material[];
-    }[] = [];
-    for (let i = 0; i < 4; i++) {
-      const node = gltf.scene.getObjectByName(`Rock${i}`);
-      if (!node) continue;
-      const parts: THREE.Mesh[] = [];
-      node.traverse((child) => {
-        if (child instanceof THREE.Mesh) parts.push(child);
-      });
-      // One primitive per terrain band in the export; merged with groups so
-      // a single instanced draw keeps every band's material.
-      const geometry = mergeGeometries(
-        parts.map((part) => part.geometry),
-        true,
-      );
-      if (geometry) {
-        result.push({
-          geometry,
-          materials: parts.map((part) => part.material as THREE.Material),
-        });
-      }
-    }
-    return result;
-  }, [gltf]);
-
-  useEffect(
-    () => () => {
-      for (const shape of shapes) shape.geometry.dispose();
-    },
-    [shapes],
-  );
-
-  const rocks = useMemo(() => {
-    const random = mulberry32(42);
-    const halfW = WORLD.width / 2;
-    const halfH = WORLD.height / 2;
-    const perShape: Rock[][] = shapes.map(() => []);
-    let attempts = 0;
-    let placed = 0;
-    while (placed < BELT_COUNT && attempts < BELT_COUNT * 20) {
-      attempts++;
-      const x = (random() * 2 - 1) * halfW;
-      const y = (random() * 2 - 1) * halfH;
-      const clear =
-        Math.hypot(x, y) > BELT_CLEARANCE &&
-        projects.every(
-          (project) =>
-            Math.hypot(project.world.x - x, project.world.y - y) >
-            BELT_CLEARANCE,
-        );
-      if (!clear) continue;
-      perShape[placed % shapes.length]?.push({
-        x: x / PX_PER_UNIT,
-        y: -3.5 + random() * 3,
-        z: y / PX_PER_UNIT,
-        scale: 0.18 + random() ** 2 * 0.55,
-        spin: new THREE.Euler(random() * 6, random() * 6, random() * 6),
-        rate: (random() - 0.5) * 0.6,
-      });
-      placed++;
-    }
-    return perShape;
-  }, [projects, shapes]);
-
-  const dummy = useMemo(() => new THREE.Object3D(), []);
-
-  useFrame((_, delta) => {
-    for (let i = 0; i < rocks.length; i++) {
-      const mesh = meshRefs.current[i];
-      const list = rocks[i];
-      if (!mesh || !list) continue;
-      for (let j = 0; j < list.length; j++) {
-        const rock = list[j];
-        rock.spin.x += rock.rate * delta;
-        rock.spin.y += rock.rate * 0.7 * delta;
-        dummy.position.set(rock.x, rock.y, rock.z);
-        dummy.rotation.copy(rock.spin);
-        dummy.scale.setScalar(rock.scale);
-        dummy.updateMatrix();
-        mesh.setMatrixAt(j, dummy.matrix);
-      }
-      mesh.instanceMatrix.needsUpdate = true;
-    }
-  });
-
-  return (
-    <>
-      {shapes.map((shape, i) => (
-        <instancedMesh
-          key={shape.geometry.uuid}
-          ref={(mesh) => {
-            meshRefs.current[i] = mesh;
-          }}
-          args={[shape.geometry, shape.materials, rocks[i]?.length ?? 0]}
-          frustumCulled={false}
-        />
-      ))}
-    </>
   );
 };

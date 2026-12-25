@@ -23,7 +23,7 @@ const revealVariants: Variants = {
 
 /**
  * The always-rendered, crawlable, keyboard-navigable representation of every
- * project. The Pixi world is an enhancement on top of this list, never a
+ * project. The 3D district is an enhancement on top of this list, never a
  * replacement for it — the anchors below are what search engines follow, so
  * they must exist in the server-rendered HTML rather than appear on click.
  */
@@ -60,7 +60,7 @@ const ProjectGrid = ({ onOpen }: { onOpen: (project: Project) => void }) => (
 
             <span
               aria-hidden="true"
-              className="h-1.5 w-8 rounded-full"
+              className="h-1 w-8"
               style={{ backgroundColor: project.accent }}
             />
 

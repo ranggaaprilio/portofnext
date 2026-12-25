@@ -37,13 +37,16 @@ const WorldHud = ({
 
   return (
     <div className="pointer-events-none absolute inset-0 z-10">
-      <div className="absolute left-6 top-6">
+      <div className="absolute left-6 top-6 bg-card/85 px-3 py-2">
         <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">
-          discovered {discoveredCount}/{total}
+          deployments found{" "}
+          <span className="text-signal">
+            {discoveredCount}/{total}
+          </span>
         </p>
-        <div className="mt-2 h-0.5 w-32 overflow-hidden rounded-full bg-border">
+        <div className="mt-2 h-0.5 w-32 overflow-hidden bg-border">
           <div
-            className="h-full bg-brand shadow-[0_0_8px_hsl(var(--brand))] transition-[width] duration-500"
+            className="h-full bg-signal shadow-[0_0_8px_hsl(var(--signal))] transition-[width] duration-500"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -53,8 +56,8 @@ const WorldHud = ({
         <Minimap ref={minimapRef} seen={seen} />
       </div>
 
-      <p className="absolute bottom-6 left-6 max-w-[16rem] font-mono text-[0.65rem] uppercase leading-relaxed tracking-[0.2em] text-muted-foreground">
-        WASD / arrows fly · shift boosts · drag to fly · E opens · Esc closes
+      <p className="absolute bottom-6 left-6 max-w-[20rem] bg-card/85 px-3 py-2 font-mono text-[0.65rem] uppercase leading-relaxed tracking-[0.2em] text-muted-foreground">
+        WASD, arrows or drag to fly · shift boosts · E opens · Esc closes
       </p>
 
       <AnimatePresence>
@@ -65,15 +68,13 @@ const WorldHud = ({
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 12 }}
             transition={{ duration: 0.32, ease: expoOut }}
-            className="absolute bottom-6 right-6 rounded-lg border border-border bg-card/90 px-4 py-2 backdrop-blur"
+            className="absolute bottom-6 right-6 border border-border bg-card/90 px-4 py-2 backdrop-blur"
             style={{ borderColor: `${toast.accent}66` }}
           >
             <p className="font-mono text-[0.55rem] uppercase tracking-[0.3em] text-muted-foreground">
-              station found
+              deployment found
             </p>
-            <p className="mt-1 text-sm" style={{ color: toast.accent }}>
-              {toast.title}
-            </p>
+            <p className="mt-1 text-sm text-foreground">{toast.title}</p>
           </motion.div>
         ) : null}
       </AnimatePresence>
@@ -91,10 +92,10 @@ const WorldHud = ({
             <button
               type="button"
               onClick={onOpenNearby}
-              className="pointer-events-auto rounded-full border border-border bg-card/90 px-4 py-2 text-sm backdrop-blur transition-colors hover:border-brand/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="cut pointer-events-auto bg-primary px-5 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
             >
-              <span className="font-mono text-xs text-brand">E</span>
-              <span className="ml-2">{nearby.title}</span>
+              <span className="font-mono text-xs">[E]</span>
+              <span className="ml-2">Open {nearby.title}</span>
             </button>
           </motion.div>
         ) : null}
