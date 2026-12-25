@@ -3,7 +3,7 @@
  * Both the SSR grid and the 3D district read from PROJECTS — never
  * duplicate project copy in a component.
  *
- * Keep this module free of `pixi.js` imports: it is part of the shared client
+ * Keep this module free of `three` imports: it is part of the shared client
  * chunk, and a value import here would pull the whole renderer into every page.
  */
 
@@ -13,12 +13,6 @@ export type ProjectStatus =
   | "archived"
   | "planned"
   | "prototype";
-
-/**
- * Which mark the Pixi station core draws. Declared here rather than next to the
- * painters so `data.ts` stays the shared module and never imports the renderer.
- */
-export type GlyphKey = "site" | "tools" | "api" | "mobile" | "data" | "locked";
 
 export type ProjectLinks = {
   /** Absolute URL, or a same-origin path such as "/devtools". */
@@ -49,7 +43,7 @@ export type ProjectShot = {
 };
 
 export type Project = {
-  /** Stable slug. Doubles as the Pixi node key and the `discovered` Set member. */
+  /** Stable slug. Doubles as the building key and the `discovered` Set member. */
   id: string;
   title: string;
   /** One line. Used on the card, the in-world label and the HUD prompt. */
@@ -61,11 +55,9 @@ export type Project = {
   year: string;
   status: ProjectStatus;
   links: ProjectLinks;
-  /** CSS hex. Pixi v8 `fill({ color })` accepts CSS strings, so one value drives both renderers. */
+  /** CSS hex. One value drives both the DOM and the 3D building. */
   accent: string;
   world: WorldPosition;
-  /** Mark drawn inside the station core. Placeholders always render "locked". */
-  icon?: GlyphKey;
   /**
    * Product shots, first one first — the grid card shows only the opener, the
    * detail panel shows all of them. Omit for projects with nothing to show.
@@ -79,7 +71,6 @@ export const WORLD = {
   width: 2400,
   height: 1600,
   gridSize: 80,
-  nodeRadius: 34,
   /** Enter proximity at this distance… */
   interactRadius: 96,
   /** …and leave at this one. The gap is hysteresis, it stops the prompt flickering. */
@@ -113,7 +104,6 @@ export const PROJECTS: readonly Project[] = [
       repo: "https://github.com/ranggaaprilio/portofnext",
     },
     accent: BRAND_ACCENT,
-    icon: "site",
     world: { x: -480, y: -240 },
   },
   {
@@ -132,7 +122,6 @@ export const PROJECTS: readonly Project[] = [
       repo: "https://github.com/CorentinTh/it-tools",
     },
     accent: "#41b883",
-    icon: "tools",
     world: { x: 480, y: -240 },
     gallery: [
       {
@@ -173,7 +162,6 @@ export const PROJECTS: readonly Project[] = [
       demo: "https://apac.hubexo.com/products/leadmanager/",
     },
     accent: "#e8402c",
-    icon: "data",
     world: { x: -640, y: 400 },
     gallery: [
       {
@@ -243,7 +231,6 @@ export const PROJECTS: readonly Project[] = [
       demo: "https://na.hubexo.com/products/bidocean/",
     },
     accent: "#2f81c4",
-    icon: "api",
     world: { x: -160, y: 240 },
     gallery: [
       {
@@ -295,7 +282,6 @@ export const PROJECTS: readonly Project[] = [
       demo: "https://silancar.com/",
     },
     accent: "#3d63dd",
-    icon: "api",
     world: { x: 320, y: 400 },
     gallery: [
       {
@@ -352,7 +338,6 @@ export const PROJECTS: readonly Project[] = [
       repo: "https://github.com/ranggaaprilio/keyles",
     },
     accent: "#d9a441",
-    icon: "api",
     world: { x: 800, y: 240 },
     gallery: [
       {
@@ -405,7 +390,6 @@ export const PROJECTS: readonly Project[] = [
     status: "live",
     links: {},
     accent: "#4f5bd5",
-    icon: "tools",
     world: { x: 0, y: -400 },
     gallery: [
       {
@@ -448,7 +432,6 @@ export const PROJECTS: readonly Project[] = [
     status: "live",
     links: {},
     accent: "#d94f3d",
-    icon: "data",
     world: { x: -960, y: 80 },
     gallery: [
       {
