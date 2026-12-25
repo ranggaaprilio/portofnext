@@ -1,6 +1,6 @@
 # Plan: Redesign Cyberpunk "Night Shift"
 
-**Status**: Draft, menunggu persetujuan · **Tanggal**: 2026-12-25
+**Status**: Selesai (fase 0–5) · **Tanggal**: 2026-12-25
 **Scope**: `/`, `/projects`, `/contact`, layout, metadata. `apps/devtools/` tidak disentuh.
 
 ## 1. Konsep
@@ -83,7 +83,7 @@ GLB lama dihapus setelah penggantinya terpasang.
 | Sirius | Bintang | Menara AI core | Cincin agent |
 | CMC | Stasiun kesehatan | Klinik | Bar data, denyut |
 | Placeholder | Batu | Gedung kosong | Lampu rusak |
-| Pengisi kota | Sabuk asteroid | Blok gedung (instanced) | – |
+| Pengisi kota | Sabuk asteroid | Blok gedung (dibuat lewat kode, tanpa GLB) | – |
 
 Drone pemain memakai `drone.glb` yang sama dengan landing.
 

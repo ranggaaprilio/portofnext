@@ -1,7 +1,10 @@
 <!--
 Sync Impact Report
 ==================
-Version change: 1.0.0 → 2.0.0 (2026-12-25)
+Version change: 2.0.0 → 2.0.1 (2026-12-25)
+Amendment: wording only. Pixi was removed from the project, so its mentions are gone.
+
+Earlier: 1.0.0 → 2.0.0 (2026-12-25)
 Amendment: Principle I accent rule. Violet as the only accent is replaced by three
 tokens with fixed roles (brand yellow, signal cyan, glitch magenta).
 Motivation: the cyberpunk redesign, specs/003-cyberpunk-redesign/plan.md.
@@ -147,7 +150,7 @@ A change is not complete until the repository's automated gates pass.
 - Biome owns formatting (double quotes, semicolons, 2-space indent). Do not run a
   competing formatter over project files.
 - `pnpm build` (`build:devtools` + `build:portfolio`) MUST pass for any change
-  touching routing, data modules, or the `three`/Pixi surfaces, and MUST be
+  touching routing, data modules, or the `three` surfaces, and MUST be
   verified whenever SSR safety is in question.
 - Because this repository has no unit-test harness, verification is
   lint + build + a manual smoke pass of the affected route. Introducing a test
@@ -167,7 +170,7 @@ keeps that trade-off safe.
 - **Motion**: `framer-motion` is the only animation system. Signature easing is
   `expoOut` (`lib/motion.ts`, `cubic-bezier(0.16, 1, 0.3, 1)`). A second
   animation library is prohibited.
-- **3D**: `three` + `@react-three/fiber` + Pixi are imported only inside lazily
+- **3D**: `three` + `@react-three/fiber` are imported only inside lazily
   loaded client boundaries; never from a server component and never from a route
   entry.
 - **Component layout**: route-scoped UI lives in `app/_components/<area>/main.tsx`
@@ -233,4 +236,4 @@ keeps that trade-off safe.
   `.sisyphus/plans/`. Those documents describe how; this constitution states
   what must remain true.
 
-**Version**: 2.0.0 | **Ratified**: 2026-07-25 | **Last Amended**: 2026-12-25
+**Version**: 2.0.1 | **Ratified**: 2026-07-25 | **Last Amended**: 2026-12-25
